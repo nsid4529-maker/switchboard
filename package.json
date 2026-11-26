@@ -1,0 +1,27 @@
+{
+  "name": "switchboard",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.mjs",
+    "dev": "node --env-file-if-exists=.env server.mjs",
+    "build": "esbuild src/browser-call.js --bundle --format=esm --platform=browser --target=es2022 --minify --outfile=public/voice-client.js",
+    "test": "node --test tests/*.test.mjs",
+    "graph:setup": "node scripts/graphify.mjs setup",
+    "graph:build": "node scripts/graphify.mjs build",
+    "graph:test": "node scripts/graphify.mjs test",
+    "graph:query": "node scripts/graphify.mjs query",
+    "demo": "node scripts/demo.mjs"
+  },
+  "dependencies": {
+    "read-excel-file": "9.3.20",
+    "retell-client-js-sdk": "3.0.4"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

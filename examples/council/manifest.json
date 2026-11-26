@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "synthetic": true,
+  "checkedAt": "2026-11-25",
+  "residents": 600,
+  "templateScenarios": 24,
+  "historyEvents": 2400,
+  "departments": [
+    {
+      "key": "council_tax",
+      "name": "Council tax",
+      "url": "https://www.newham.gov.uk/council-tax/pay-council-tax-1/1",
+      "description": "Payments, moving home, account queries and routes to discounts or support."
+    },
+    {
+      "key": "parking",
+      "name": "Parking, Permits and Penalty Charge Notices (PCNs)",
+      "url": "https://www.newham.gov.uk/homepage/286/penalty-charge-notices-pcns",
+      "description": "Permit applications and renewals, evidence and the formal PCN dispute route."
+    },
+    {
+      "key": "waste",
+      "name": "Recycling, waste and bin collections",
+      "url": "https://www.newham.gov.uk/BeBinDayReady",
+      "description": "Collection guidance, missed bins, bulky items and assisted-collection enquiries."
+    },
+    {
+      "key": "housing",
+      "name": "Housing, homes and homelessness",
+      "url": "https://www.newham.gov.uk/housing-homes-homelessness/repairs-1/1",
+      "description": "Council repairs, housing-register navigation and homelessness support routes."
+    },
+    {
+      "key": "housing_benefit",
+      "name": "Housing benefit",
+      "url": "https://www.newham.gov.uk/advice-support-benefits/housing-benefit-council-tax-reduction",
+      "description": "Claim guidance, changes, evidence, payments and decision explanations."
+    },
+    {
+      "key": "landlords",
+      "name": "Landlords and owners",
+      "url": "https://www.newham.gov.uk/landlords-newham/rented-property-licensing",
+      "description": "Property licensing, letting to the council and bringing empty properties back into use."
+    }
+  ],
+  "files": [
+    {
+      "file": "residents-council_tax.csv",
+      "format": "csv",
+      "rows": 100,
+      "bytes": 91883,
+      "section": "council_tax"
+    },
+    {
+      "file": "residents-parking.csv",
+      "format": "csv",
+      "rows": 100,
+      "bytes": 93108,
+      "section": "parking"
+    },
+    {
+      "file": "residents-waste.csv",
+      "format": "csv",
+      "rows": 100,
+      "bytes": 91183,
+      "section": "waste"
+    },
+    {
+      "file": "residents-housing.csv",
+      "format": "csv",
+      "rows": 100,
+      "bytes": 96033,
+      "section": "housing"
+    },
+    {
+      "file": "residents-housing_benefit.csv",
+      "format": "csv",
+      "rows": 100,
+      "bytes": 96083,
+      "section": "housing_benefit"
+    },
+    {
+      "file": "residents-landlords.csv",
+      "format": "csv",
+      "rows": 100,
+      "bytes": 94783,
+      "section": "landlords"
+    }
+  ],
+  "phoneNumbers": "Ofcom drama range +447700900000 through +447700900599; these cannot receive verification texts.",
+  "phoneSource": "https://www.ofcom.org.uk/phones-and-broadband/phone-numbers/numbers-for-drama",
+  "notConnected": [
+    "Newham Council systems",
+    "MiPermit",
+    "Council Tax billing",
+    "Housing Benefit decisions",
+    "Waste collection scheduler",
+    "Housing allocation or property licensing systems"
+  ]
+}

@@ -1,0 +1,242 @@
+[
+  {
+    "title": "Independent council demonstration and source boundaries",
+    "category": "profile",
+    "content": "This is an independent Switchboard council-services demonstration inspired by public Newham information. It is not operated by, endorsed by or connected to Newham Council. All resident references, cases and histories are invented. Public guidance was checked on 25 November 2026; it is a reviewed snapshot, not a live policy feed. Answer public questions from the relevant approved note. State uncertainty when information is missing, conflicting or time-sensitive. Never describe a synthetic status as a live council check.",
+    "source": "Switchboard demo design; 2026-11-25; synthetic-only policy",
+    "audience": "caller",
+    "status": "approved"
+  },
+  {
+    "title": "Find the service without making callers navigate a phone menu",
+    "category": "procedure",
+    "content": "Listen to the request and identify one of six sections: Council tax; Parking, Permits and PCNs; Recycling, waste and bin collections; Housing, homes and homelessness; Housing benefit; Landlords and owners. Ask a short clarifying question only when needed. Council tax bills and Housing Benefit are separate services; a move may need separate notifications. A parking permit is not a PCN appeal. A housing repair is not a homelessness application. Explain the relevant route, then summarise the next useful step.",
+    "source": "Switchboard demo design; 2026-11-25; synthetic-only policy",
+    "audience": "caller",
+    "status": "approved"
+  },
+  {
+    "title": "Public questions and verified resident data are separate",
+    "category": "policy",
+    "content": "A general question does not require a resident reference or identity check. A private record question requires the verified-customer tools and a successful approval result. A reference alone does not verify identity. Read only the matched record and answer the current request; never expose internal routing or another resident. This synthetic pack uses fictional drama-range mobiles that cannot receive real verification texts. The operator must separately create an authorised tester record with a controlled mobile for a live verification test. Never bypass verification because this is a demo.",
+    "source": "Switchboard demo design; 2026-11-25; synthetic-only policy",
+    "audience": "caller",
+    "status": "approved"
+  },
+  {
+    "title": "Exactly what the demonstration can save or book",
+    "category": "policy",
+    "content": "Only an agreed contact preference, callback request or additional caller information may be saved into the current synthetic record. These fields are unverified requests, not official decisions, submitted forms or promised actions. Case status, evidence status and history are read-only. Say saved only after the customer tool succeeds. No council tax payment, PCN dispute, benefit change, licence, housing bid, repair dispatch or waste collection can be completed by this demo. The appointment feature, if explicitly enabled by the operator on a test calendar, books only a demonstration callback; it never reserves a council resource.",
+    "source": "Switchboard demo design; 2026-11-25; synthetic-only policy",
+    "audience": "caller",
+    "status": "approved"
+  },
+  {
+    "title": "Council tax: paying through the official service",
+    "category": "procedure",
+    "content": "The official Council Tax payment page offers online card payment and a route to Direct Debit. It says online card payment needs the Council Tax account number, an email address and an accepted card; payment confirmation includes a transaction reference and an email receipt. Payments made before 4.45pm on a working weekday are described as appearing the next working day. Explain this as published guidance, not a guarantee about a particular account. This demo cannot take payments or see a bank transaction; do not collect card details or mark a bill paid.",
+    "source": "Official Newham Council; checked 2026-11-25; https://www.newham.gov.uk/council-tax/pay-council-tax-1/1",
+    "audience": "caller",
+    "status": "approved"
+  },
+  {
+    "title": "Council tax: moving into, within or out of Newham",
+    "category": "procedure",
+    "content": "Newham asks people responsible for Council Tax to report moves promptly through its move form. Updating electoral registration does not update Council Tax. Moving-in information includes tenancy or purchase dates and the move date; moving within or away requires the existing reference and relevant move or tenancy-end details. Someone receiving Housing Benefit or Council Tax Reduction must also tell the Benefits team. In this demonstration, explain these separate routes and record only an agreed enquiry; never say that a voice conversation has changed a real tax or benefits account.",
+    "source": "Official Newham Council; checked 2026-11-25; https://www.newham.gov.uk/council-tax/moving-newham?categoryId=20002&documentId=16",
+    "audience": "caller",
+    "status": "approved"
+  },
+  {
+    "title": "Council tax: account questions, support and human review",
+    "category": "policy",
+    "content": "For a bill, payment, discount or account-access question, use Newham’s official Council Tax service and contact route. The payment guidance links to discounts/exemptions and Council Tax Reduction, and lists 020 8430 2000 for Council Tax contact. This demo may explain where to enquire but cannot calculate liability, decide a discount or approve financial support. Do not ask for account passwords or security answers. A fictional payment-query status is not a balance or proof that money reached the council.",
+    "source": "Official Newham Council; checked 2026-11-25; https://www.newham.gov.uk/council-tax/pay-council-tax-1/1",
+    "audience": "caller",
+    "status": "approved"
+  },
+  {
+    "title": "Parking: choose the correct permit or PCN route",
+    "category": "procedure",
+    "content": "Newham separates permit applications and management from PCNs. Permit categories include resident, visitor, business, disabled, carer and trade routes. Clarify whether the caller wants permission to park, help with an existing permit, or help understanding a notice. A permit enquiry does not pause or resolve a PCN. Use the official service for eligibility, pricing and account actions rather than extrapolating from another permit category. The demonstration cannot authorise parking or issue a permit.",
+    "source": "Official Newham Council; checked 2026-11-25; https://www.newham.gov.uk/homepage/287/parking-permits",
+    "audience": "caller",
+    "status": "approved"
+  },
+  {
+    "title": "PCNs: a phone call is not an appeal submission",
+    "category": "policy",
+    "content": "Newham’s published PCN process says disputes are not discussed by phone or email. It directs challenges or formal representations through the statutory submission route; the page also explains reasonable-adjustment support and a postal option for accessibility needs. The relevant notice and official process determine what is required. A demo callback or saved note is not an appeal, does not stop a deadline and cannot cancel a charge. Explain where to view evidence and find the dispute form, without promising an outcome or advising the caller to ignore the notice.",
+    "source": "Official Newham Council; checked 2026-11-25; https://www.newham.gov.uk/penalty-charge-notices-pcns/disagree-penalty-charge-notice-pcn",
+    "audience": "caller",
+    "status": "approved"
+  },
+  {
+    "title": "Resident permits: applications and evidence",
+    "category": "procedure",
+    "content": "Newham directs resident permit applications through MiPermit. The published process covers an application, required address and vehicle evidence, payment and a requested start date. Permits are digital. Charges depend on vehicle characteristics and current rules; do not quote a made-up flat price. The page states that an address or vehicle change requires cancellation of the existing permit and a new application. Direct callers to the current checklist and secure upload route rather than asking them to read financial documents aloud. This demo cannot certify eligibility or activate a permit.",
+    "source": "Official Newham Council; checked 2026-11-25; https://www.newham.gov.uk/parking-permits/apply-resident-parking-permit",
+    "audience": "caller",
+    "status": "approved"
+  },
+  {
+    "title": "Permit renewal: use the account and correct permit type",
+    "category": "procedure",
+    "content": "The published annual-permit guidance allows renewal up to four weeks ahead and describes an email reminder. The owner logs into MiPermit, selects the current permit and completes renewal with the intended start date. Some monthly permits support automatic renewal; other permit types have their own rules. Explain the distinction and direct the caller to their actual account. A reminder in a synthetic record is not proof of renewal, continued parking permission or a payment. Do not change or cancel anything in MiPermit.",
+    "source": "Official Newham Council; checked 2026-11-25; https://www.newham.gov.uk/parking-permits/renew-change-cancel-parking-permit",
+    "audience": "caller",
+    "status": "approved"
+  },
+  {
+    "title": "Waste: property type, bin presentation and collection days",
+    "category": "fact",
+    "content": "Newham’s Be Bin Day Ready guidance applies to houses and houses split into flats. It instructs residents to place bins at the property boundary before collections start at 6am and directs them to the collection-day checker. It also offers an assisted-collection application route for people unable to move bins, subject to its published conditions. Ask about the property type and practical assistance needed, not a medical diagnosis. Never infer a real collection day or assisted-service eligibility from a fictional record.",
+    "source": "Official Newham Council; checked 2026-11-25; https://www.newham.gov.uk/BeBinDayReady",
+    "audience": "caller",
+    "status": "approved"
+  },
+  {
+    "title": "Waste: recycling differs by property type",
+    "category": "fact",
+    "content": "The official bin guide distinguishes street-level homes, orange-bag arrangements and communal bins in blocks or estates. Street-level guidance describes recycling in the orange-lid bin and household rubbish separately; food-waste provision depends on whether that service has started locally. For communal recycling, items go in loose, without black sacks, and not beside or on top of the bin. Ask which property/bin arrangement applies. For an unlisted item, use the specific official recycling guidance or defer rather than guessing.",
+    "source": "Official Newham Council; checked 2026-11-25; https://www.newham.gov.uk/rubbish-recycling-waste/bins-goes-one/1",
+    "audience": "caller",
+    "status": "approved"
+  },
+  {
+    "title": "Waste: a missed household bin versus the whole street",
+    "category": "procedure",
+    "content": "Newham’s missed-collection page distinguishes a missed whole street from an individual bin. It says a whole-street miss need not be reported and describes a next-working-day return. For an individual bin it gives a reporting window the following day from 10am to 10pm and asks that the collection day, correct contents, closed lid, weight and 6am boundary presentation be checked. Communal bins have separate guidance. Treat this as published process, not a live dispatch promise. A Switchboard note has not submitted an official missed-bin report.",
+    "source": "Official Newham Council; checked 2026-11-25; https://www.newham.gov.uk/rubbish-recycling-waste/recycling-rubbish-collections/2",
+    "audience": "caller",
+    "status": "approved"
+  },
+  {
+    "title": "Waste: bulky items and resident versus landlord requests",
+    "category": "procedure",
+    "content": "The bulky-waste page describes household collection with an allowance of three free collections, up to six items each, and additional collections charged at £30. It separately describes a paid landlord/managing-agent route, and links to accepted/excluded items and commercial waste. These are the published figures checked on 25 November 2026; confirm the current booking terms and remaining household allowance through the official service before relying on a price. This demo cannot check that allowance, take payment or reserve a waste-collection slot. A generic callback appointment is not a collection.",
+    "source": "Official Newham Council; checked 2026-11-25; https://www.newham.gov.uk/rubbish-recycling-waste/bulky-household-waste-collections",
+    "audience": "caller",
+    "status": "approved"
+  },
+  {
+    "title": "Housing: routine, communal and emergency repairs",
+    "category": "procedure",
+    "content": "Newham’s repairs page directs non-emergency repair reports online and provides a communal-repair route for leaseholders. It lists 020 3373 5500 for emergency repairs. Clarify whether the issue is inside a council-tenanted home or in a communal area; do not infer responsibility from a vague address. The demo cannot dispatch a contractor or guarantee a repair time. If the caller describes an emergency, give the appropriate official emergency contact instead of suggesting they wait for a demo callback. Immediate danger is not handled by this demonstration.",
+    "source": "Official Newham Council; checked 2026-11-25; https://www.newham.gov.uk/housing-homes-homelessness/repairs-1/1",
+    "audience": "caller",
+    "status": "approved"
+  },
+  {
+    "title": "Housing: bidding is not a housing allocation decision",
+    "category": "procedure",
+    "content": "Newham’s bidding page describes the choice-based lettings route for applicants accepted onto the housing register and eligible to bid. Property adverts are on ELLC Choice Homes; the registration information sets the assessed property size. The page describes a Friday-to-Monday bidding cycle. Explain this as published information and direct the person to their actual registration and current adverts. Do not assess eligibility, decide priority, submit a housing bid or promise an offer. A synthetic case has no live queue position or entitlement.",
+    "source": "Official Newham Council; checked 2026-11-25; https://www.newham.gov.uk/housing-homes-homelessness/apply-council-housing/9",
+    "audience": "caller",
+    "status": "approved"
+  },
+  {
+    "title": "Housing: homelessness application documents belong in the official service",
+    "category": "procedure",
+    "content": "Newham’s homelessness assistance information provides a document checklist and recommends preparing relevant evidence before the online application. Different circumstances require different documents; not every item applies to everyone. The page describes library help with scanning. This demonstration must not collect passports, immigration evidence, medical records, bank statements or detailed household histories into general call notes. Explain how to find the secure official application and support route. A checklist discussion is not an assessment and does not decide the person’s entitlement to assistance.",
+    "source": "Official Newham Council; checked 2026-11-25; https://www.newham.gov.uk/housing-homes-homelessness/homelessness-prevention-advice/4?categoryId=20001&documentId=81",
+    "audience": "caller",
+    "status": "approved"
+  },
+  {
+    "title": "Housing: follow up an existing homelessness application",
+    "category": "procedure",
+    "content": "The Homeless Prevention and Advice Service page says applicants who have already applied should not make a duplicate application while waiting for a response. Its online enquiry form is for progress enquiries, additional information, changes and temporary-accommodation issues. It lists 020 8430 2000 for help when a person cannot use the online route. Explain the appropriate existing-case channel; never claim that the demo submitted a form or secured accommodation. A real urgent housing need should reach a human service promptly rather than waiting for an ordinary demonstration callback.",
+    "source": "Official Newham Council; checked 2026-11-25; https://www.newham.gov.uk/housing-homes-homelessness/homelessness-prevention-advice/7",
+    "audience": "caller",
+    "status": "approved"
+  },
+  {
+    "title": "Housing Benefit: guide to the right official application route",
+    "category": "policy",
+    "content": "Newham explains that most new help with housing costs is through Universal Credit, while some pension-age and specified accommodation situations can use Housing Benefit. The page provides an official route to check which application applies. Direct the caller to that route or a qualified adviser; do not decide eligibility from a telephone conversation. Never request National Insurance numbers, bank balances or other application evidence into the demo record. This agent cannot make a claim or calculate an award.",
+    "source": "Official Newham Council; checked 2026-11-25; https://www.newham.gov.uk/advice-support-benefits/housing-benefit-council-tax-reduction",
+    "audience": "caller",
+    "status": "approved"
+  },
+  {
+    "title": "Housing Benefit: changes must use the correct service",
+    "category": "procedure",
+    "content": "Newham asks people to report relevant changes promptly, including moving, employment, income, rent and household changes. The official route asks for the date of the change and supporting evidence. People receiving Universal Credit are also directed to notify DWP. The demonstration can explain those separate channels and save an agreed unverified request for help. It cannot amend a benefits claim, calculate a new award or say that updating a Switchboard note fulfils the reporting obligation.",
+    "source": "Official Newham Council; checked 2026-11-25; https://www.newham.gov.uk/advice-support-benefits/housing-benefit-council-tax-reduction/2",
+    "audience": "caller",
+    "status": "approved"
+  },
+  {
+    "title": "Housing Benefit: explanations, disputes and decisions",
+    "category": "procedure",
+    "content": "The official Housing Benefit page distinguishes asking for an explanation from requesting review or appeal of a decision. It says the decision letter explains the period, calculation and income used, and asks people to raise mistakes or uncertainty promptly. It describes a one-month period for requesting an explanation following notification. Do not invent a deadline for a caller from the demo date; direct them to their actual letter and the council. This agent cannot reverse, endorse or replace a benefits decision.",
+    "source": "Official Newham Council; checked 2026-11-25; https://www.newham.gov.uk/advice-support-benefits/housing-benefit-council-tax-reduction/5",
+    "audience": "caller",
+    "status": "approved"
+  },
+  {
+    "title": "Housing Benefit: online claim details and letters",
+    "category": "procedure",
+    "content": "Newham says a claim that is in payment can be managed online to view details, entitlement, payments and notification letters. The official service has its own identity and access requirements. Direct the caller to that page; do not collect the required identity details or attempt to log in for them. This demonstration’s verified mobile grants access only to its fictional record, not to a council account. A sample payment-query status is not a real payment date or balance.",
+    "source": "Official Newham Council; checked 2026-11-25; https://www.newham.gov.uk/advice-support-benefits/housing-benefit-council-tax-reduction/3",
+    "audience": "caller",
+    "status": "approved"
+  },
+  {
+    "title": "Housing Benefit: submitting evidence",
+    "category": "procedure",
+    "content": "Newham provides an online form for supporting benefit evidence. The guidance asks that uploads be clearly readable, says not to send ZIP files, and asks for a contact telephone number on that official form in case of a problem. Explain those requirements and direct the resident to the official secure upload route. Never claim that an evidence-checklist note in this demo means documents were received, accepted or assessed by Newham.",
+    "source": "Official Newham Council; checked 2026-11-25; https://www.newham.gov.uk/advice-support-benefits/housing-benefit-council-tax-reduction/6",
+    "audience": "caller",
+    "status": "approved"
+  },
+  {
+    "title": "Landlords: new property licences versus changes",
+    "category": "procedure",
+    "content": "Newham’s property-licensing page separates Selective, Additional and Mandatory HMO applications, and variation or revocation of an existing licence. It lists a change of licence holder among situations requiring a new application. Use the relevant official route; do not decide which legal scheme applies to a property from an incomplete description. Fees, exemptions, legal status and planning questions need the current official information or specialist review. This demonstration cannot submit an application, change a licence holder or certify compliance.",
+    "source": "Official Newham Council; checked 2026-11-25; https://www.newham.gov.uk/landlords-newham/rented-property-licensing",
+    "audience": "caller",
+    "status": "approved"
+  },
+  {
+    "title": "Landlords: an application is not a granted licence",
+    "category": "policy",
+    "content": "The property-licensing follow-up page says tacit consent does not apply: submitting an application does not itself create a licence. It describes processing, a proposed decision and consultation before the final notice. Use the live council correspondence for a specific property’s status; a synthetic acknowledgement proves nothing about a real licence. The page distinguishes My Newham login support from the Property Licensing Group. The demonstration can explain next steps or save a request for help, but it must not mark a licence granted.",
+    "source": "Official Newham Council; checked 2026-11-25; https://www.newham.gov.uk/landlords-newham/rented-property-licensing/2",
+    "audience": "caller",
+    "status": "approved"
+  },
+  {
+    "title": "Landlords: offering a property through the council route",
+    "category": "procedure",
+    "content": "Newham’s letting page describes a route for owners with property to offer. In the described arrangement, the tenancy is between landlord and tenant, rather than the council being a party to that tenancy. The page lists property standards, safety documents, licensing and accreditation requirements, with terms and incentives to discuss. Explain the enquiry route and preparation checklist; do not promise acceptance, a rent amount, insurance coverage or payment timing. This demo has no letting contract or property inspection capability.",
+    "source": "Official Newham Council; checked 2026-11-25; https://www.newham.gov.uk/landlords-newham/letting-property-us",
+    "audience": "caller",
+    "status": "approved"
+  },
+  {
+    "title": "Landlords: options for an empty property",
+    "category": "fact",
+    "content": "Newham’s empty-property guidance lists options such as letting privately, offering the property for a council-related route, selling it or occupying it. Letting brings responsibilities for standards, licensing and tenants. Explain the available routes at a high level and offer the official information. Whether a specific property qualifies for an arrangement, incentive or licence requires human review. The demonstration cannot value property, give a legal determination or promise guaranteed rent.",
+    "source": "Official Newham Council; checked 2026-11-25; https://www.newham.gov.uk/landlords-newham/empty-properties/2",
+    "audience": "caller",
+    "status": "approved"
+  },
+  {
+    "title": "Operator review: limits of departmental isolation",
+    "category": "decision",
+    "content": "This pack uses one fictional case per resident record and avoids aggregating unrelated housing, financial or health details into a routine lookup. The current application enforces company/line ownership, not separate staff permissions for six council departments. Do not load real council resident data or treat the demo as an approved council system. Production needs departmental purpose/access rules, controller-approved identity verification, retention/deletion, audit attribution and actual authorised system adapters. These are deployment requirements, not capabilities demonstrated by this pack.",
+    "source": "Switchboard demo design; 2026-11-25; synthetic-only policy",
+    "audience": "team",
+    "status": "approved"
+  },
+  {
+    "title": "Operator review: no outgoing contact to synthetic mobiles",
+    "category": "decision",
+    "content": "The CSV verification mobiles use Ofcom drama numbers. They exist only to exercise parsing, mapping and isolation; do not activate a live line that could send verification texts to them. For a controlled handset test, use a separately imported tester record with explicit consent and a tester-owned mobile. Never replace every fictional mobile with the same number. Keep all council actions in draft and all external service integrations disabled until individually tested.",
+    "source": "Switchboard demo design; 2026-11-25; synthetic-only policy",
+    "audience": "team",
+    "status": "approved"
+  }
+]

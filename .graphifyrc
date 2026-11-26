@@ -1,0 +1,4 @@
+# Keep ECMAScript modules in the same JavaScript AST parser as .js files.
+language.mjs=javascript
+query_budget=2000
+query_depth=2

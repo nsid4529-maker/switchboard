@@ -1,0 +1,146 @@
+{
+  "synthetic": true,
+  "asOf": "2026-11-24",
+  "source": "examples/datasets/hvac.json",
+  "sourceSha256": "06e9e69a2e440bab44f9617924f099455866065249d23eff6a597b5e79643fbc",
+  "customers": 500,
+  "relatedRecords": {
+    "sites": 562,
+    "assets": 500,
+    "jobs": 500,
+    "visits": 500,
+    "invoices": 62,
+    "cases": 500,
+    "history": 1000
+  },
+  "importInstructions": "Choose JSON or CSV, not both. Import every numbered file in order, previewing and confirming each. Both formats contain the same 500 customers. No source data is truncated.",
+  "verification": "Unique reserved fictional UK drama numbers. Do not send SMS to these fixtures. They cannot complete handset verification; use a separately consented real test contact for a live call.",
+  "files": [
+    {
+      "file": "customers-01.json",
+      "format": "json",
+      "records": 79,
+      "bytes": 159813,
+      "sha256": "e69a84a1b1f7c85736407d9696b27e1ab0210860c41760b17c9a30ca56796e07",
+      "first": "HVAC-DEMO-0001",
+      "last": "HVAC-DEMO-0079"
+    },
+    {
+      "file": "customers-01.csv",
+      "format": "csv",
+      "records": 79,
+      "bytes": 144055,
+      "sha256": "60047f4d715a413631e8469c28092bc028b3aab956e4bd8f6c1c00dd737c2ef5",
+      "first": "HVAC-DEMO-0001",
+      "last": "HVAC-DEMO-0079"
+    },
+    {
+      "file": "customers-02.json",
+      "format": "json",
+      "records": 79,
+      "bytes": 159771,
+      "sha256": "66d5075c189d5477682d2a50365faa70e22b539a42f329616f749dcf8a117ca6",
+      "first": "HVAC-DEMO-0080",
+      "last": "HVAC-DEMO-0158"
+    },
+    {
+      "file": "customers-02.csv",
+      "format": "csv",
+      "records": 79,
+      "bytes": 144013,
+      "sha256": "a4b7063eaf7a877af5c1f397b380136e6dce80127dc280c0ed43c13a8ed23af6",
+      "first": "HVAC-DEMO-0080",
+      "last": "HVAC-DEMO-0158"
+    },
+    {
+      "file": "customers-03.json",
+      "format": "json",
+      "records": 78,
+      "bytes": 157987,
+      "sha256": "2a8c5aa7dbacff69d08eebc0f8da59da8151033cc08c236ff7e27cee88bdf036",
+      "first": "HVAC-DEMO-0159",
+      "last": "HVAC-DEMO-0236"
+    },
+    {
+      "file": "customers-03.csv",
+      "format": "csv",
+      "records": 78,
+      "bytes": 142431,
+      "sha256": "78e6a519fae84d18a83463af0f5ce80431197345c33ed899d82758cb107c2ab3",
+      "first": "HVAC-DEMO-0159",
+      "last": "HVAC-DEMO-0236"
+    },
+    {
+      "file": "customers-04.json",
+      "format": "json",
+      "records": 78,
+      "bytes": 158262,
+      "sha256": "931216b35397909ddb63cc0fb8f414920c61075d4b4aa9e5b1b6368e69479861",
+      "first": "HVAC-DEMO-0237",
+      "last": "HVAC-DEMO-0314"
+    },
+    {
+      "file": "customers-04.csv",
+      "format": "csv",
+      "records": 78,
+      "bytes": 142706,
+      "sha256": "6ccc3ffa0a6c5c012383c2345af63d3745a8ff35f8a6b736b1269d7044ec977b",
+      "first": "HVAC-DEMO-0237",
+      "last": "HVAC-DEMO-0314"
+    },
+    {
+      "file": "customers-05.json",
+      "format": "json",
+      "records": 78,
+      "bytes": 158300,
+      "sha256": "93a1a633602be317e3ef787f121d12252ac4589e760d28318b0c7365b8761aee",
+      "first": "HVAC-DEMO-0315",
+      "last": "HVAC-DEMO-0392"
+    },
+    {
+      "file": "customers-05.csv",
+      "format": "csv",
+      "records": 78,
+      "bytes": 142744,
+      "sha256": "e47fa962fc839e5fc0b00c240aa58c0b289f07f65c2b112bcec3fa9d095aaaf5",
+      "first": "HVAC-DEMO-0315",
+      "last": "HVAC-DEMO-0392"
+    },
+    {
+      "file": "customers-06.json",
+      "format": "json",
+      "records": 79,
+      "bytes": 159989,
+      "sha256": "c5e7551f39a6343bd516b5ac7a12c08d8834ab6fe4b3246a4f477fcaa0f994eb",
+      "first": "HVAC-DEMO-0393",
+      "last": "HVAC-DEMO-0471"
+    },
+    {
+      "file": "customers-06.csv",
+      "format": "csv",
+      "records": 79,
+      "bytes": 144231,
+      "sha256": "84a588e0a0b30d3bf73dcbd4b3e58c437a6d7aedb8224ef3ccd339f077534135",
+      "first": "HVAC-DEMO-0393",
+      "last": "HVAC-DEMO-0471"
+    },
+    {
+      "file": "customers-07.json",
+      "format": "json",
+      "records": 29,
+      "bytes": 58420,
+      "sha256": "1d8ba12cf5e2afc6bf74476e0f2420cd3a5b718717a845e61f2c22f18a71d9bd",
+      "first": "HVAC-DEMO-0472",
+      "last": "HVAC-DEMO-0500"
+    },
+    {
+      "file": "customers-07.csv",
+      "format": "csv",
+      "records": 29,
+      "bytes": 52762,
+      "sha256": "81bfd118e9acf30c48253d4fec5f3cb6e1cf2ca81fd12ddee08e7c7a0da02343",
+      "first": "HVAC-DEMO-0472",
+      "last": "HVAC-DEMO-0500"
+    }
+  ]
+}

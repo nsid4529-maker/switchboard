@@ -1,2 +1,113 @@
-# switchboard
-Agent-assisted AI receptionist and customer workflows: verified records, CRM updates and calendar bookings. Node.js, SQLite and Retell.
+# Switchboard
+
+An agent-assisted AI receptionist and customer-workflow prototype. A caller can ask a business question, verify access to their customer record, confirm an allowed change and book an appointment. The business controls the knowledge, fields and actions available to its receptionist.
+
+**Portfolio project by Siddarth Nair.** Built with substantial coding-agent assistance. This is a working prototype with live pilot checks and simulated integration tests, not a claim of a production-ready autonomous contact centre.
+
+![Switchboard local demo: company workspace, customer information and workflow evidence](docs/assets/demo.gif)
+
+*Silent walkthrough of the actual application with fictional Northstar HVAC data. CRM, SMS and calendar transports are simulated; this is not a recording of a live telephone call.*
+
+## Why it exists
+
+A voice provider can answer a call. A useful business receptionist also needs the right company's information, caller verification, permission to change specific fields, calendar availability and a record of what happened. Switchboard supplies that application layer; Retell supplies the managed voice conversation and telephone integration.
+
+Small companies can use an Excel/CSV/JSON customer workspace. Companies with an existing CRM can connect a supported adapter. These are separate modes: importing a spreadsheet does not silently overwrite a connected CRM.
+
+## Try it without credentials
+
+Requires **Node.js 24 or newer** and npm.
+
+```sh
+git clone https://github.com/nsid4529-maker/switchboard.git
+cd switchboard
+npm ci
+npm run build
+npm run demo
+```
+
+Open **http://127.0.0.1:4344/__demo** for the verification/update/booking evidence, or **http://127.0.0.1:4344/** for the workspace.
+
+Demo login: `owner@northstar-hvac.example` / `fictional demo company passphrase`.
+
+The harness starts the real application against an in-memory database and substituted external transports. Its assertions exercise an unverified read being withheld, private-link approval, a confirmed Zoho-adapter update, an idempotent retry and one calendar booking. Restarting resets the fictional state. It binds only to loopback, cannot start live calls and sends no real SMS. Do not expose this demo harness to the internet.
+
+```sh
+npm test                 # application, permissions and provider-contract tests
+npm run build            # browser voice SDK bundle
+```
+
+## What works, and what was actually tested
+
+| Area | Implementation and evidence | Boundary |
+| --- | --- | --- |
+| Voice receptionist | Retell browser and telephone integration; owner tested two-way and longer conversations | Qualitative pilot feedback, not a latency or call-volume benchmark |
+| Company workspace | Separate accounts, per-line rules, customer/request screens, CSV/JSON/Excel imports | Single Node process and SQLite database |
+| Client brain | Draft/internal/approved notes and frozen prepared revisions | Curated knowledge, not a self-training model or local vector database |
+| Caller access and updates | Signed tool requests, call-bound approval via the registered mobile, permitted fields, version checks and receipts | Mobile possession is not proof of legal identity; higher-risk actions need stronger verification |
+| CRM adapters | HubSpot, Zoho and Salesforce reads; guarded Zoho write path exercised through the real adapter and simulated transport | No claim of a live customer CRM write; write capability varies by adapter |
+| Appointments | Availability, confirmation, duplicate protection and request/customer links | Google tested live; Microsoft Graph tested with simulated responses |
+| After-call work | Call inbox, request creation, SMS summary and job/audit records | No claim of distributed job processing or exactly-once external delivery |
+| Administrator security | Password plus TOTP compatible with Microsoft Authenticator; recovery codes | Two factors, not three; enrollment is a separate action |
+
+On 26 November 2026, the HVAC workspace check imported **500 fictional customers from Excel**, changed a customer preference, linked a request and confirmed a real appointment in a dedicated Google test calendar. The current workspace workflow has not been re-tested through a new handset call. The included automated suite covers company isolation, failed verification, forbidden fields, stale writes, retries and calendar/provider failures. See [verification notes](docs/verification.md).
+
+## Architecture
+
+```mermaid
+flowchart LR
+  Caller[Caller] --> Voice[Retell voice and telephony]
+  Voice -->|signed tool requests| App[Node application]
+  Owner[Company owner UI] --> App
+  App --> Auth[Company scope and caller verification]
+  Auth --> Brain[Approved company knowledge]
+  Auth --> Workspace[Customer and request workspace]
+  Auth --> CRM[CRM adapters]
+  Auth --> Calendar[Google or Microsoft calendar]
+  App --> DB[(SQLite: state, receipts and jobs)]
+  App --> SMS[Twilio SMS]
+```
+
+Read [the architecture note](docs/architecture.md) for trust boundaries, action sequencing and trade-offs.
+
+## Built with agents; here's what I decided
+
+I used coding agents extensively to implement, test, debug and document this project. I do not claim to have handwritten every module or independently audited every security decision.
+
+My product decisions were to:
+
+- Prioritise a natural telephone conversation first, and personally try the voice experience before expanding workflows.
+- Build a receptionist that can complete an agreed task, rather than stop at routing a call or collecting a message.
+- Give each client its own knowledge, rules and customer boundaries.
+- Require caller verification before personal-record access or changes.
+- Provide a simple spreadsheet-based workspace for small firms, separately from the CRM integration path for larger firms.
+- Support both Google and Microsoft ecosystems, proving Google live first and keeping Microsoft clearly labelled as simulated testing.
+- Use password plus Microsoft Authenticator instead of describing ordinary two-factor authentication as “3FA”.
+
+The agents proposed and wrote much of the Node/SQLite implementation, provider adapters, automated tests, deployment changes and documentation. I directed priorities, chose the workflows and tested the conversational experience. The architecture and its limitations are documented so a reviewer can inspect the work instead of relying on authorship claims.
+
+A concrete debugging example: the local Excel import worked, but the hosted image was missing its parser dependency. The Docker build was corrected to retain production dependencies, then the 500-record import and Google booking were checked on the hosted app. A passing local test was not treated as proof of deployment success.
+
+## Running a configured instance
+
+```sh
+cp .env.example .env
+# Set your own credentials and persistent encryption keys in .env.
+npm start
+```
+
+Start on loopback. External hosting needs HTTPS, a persistent data volume, a strong administrator password and provider credentials. The example environment file lists the settings. Configure Google/Microsoft OAuth redirect URLs for your own host and authorise each company's calendar. Preparing or saving a draft is separate from activating a phone agent. Retell/Twilio usage can incur charges; `npm run demo` uses neither live service.
+
+See [workspace setup](docs/small-business-workspace.md), [customer connections](docs/customer-connections.md), [CRM adapters](docs/crm-connectors.md), [spreadsheet adapters](docs/spreadsheet-connectors.md) and [client brains](docs/client-brain.md).
+
+## Limits and next work
+
+This release does not establish production readiness, regulatory compliance, independent security certification, high availability or performance for hundreds of concurrent calls. Local records are not protected by whole-database encryption. Backups, retention, provider-resource cleanup, stronger identity for sensitive operations and operational monitoring need a deployment-specific design. Payment processing, general ERP automation and universal CRM write-back are not implemented.
+
+The next useful step is a measured pilot: complete a real verified caller workflow against an authorised test CRM, exercise calendar changes and failures, and measure completion rate and human handoffs.
+
+## Tools and provenance
+
+[Provenance notes](docs/references.md) distinguish code dependencies from ideas reviewed. Graphify is optional developer code-mapping tooling, not the client brain. Ponytail guided development choices; it is not a runtime service. Oban influenced job/outbox thinking, but this Node project does not embed the Elixir Oban library. No research speech models from the referenced repositories are bundled.
+
+All included example customers are synthetic. Vodafone, British Airways and council examples are independent demonstrations, not integrations endorsed by those organisations. The public snapshot excludes live credentials, databases, call logs and private operational exports. Dependencies retain their own licences. No project-wide open-source licence has been selected; public visibility alone does not grant unrestricted reuse.

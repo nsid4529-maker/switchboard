@@ -1,0 +1,155 @@
+{
+  "name": "Council services · independent demo",
+  "businessName": "Independent council services demo",
+  "workflow": "custom_workflow",
+  "workflowGoal": "Identify the relevant council service, answer public questions from reviewed sources, explain a verified fictional case, and save only an agreed unverified callback or information request. Do not perform real council transactions or decide eligibility.",
+  "greeting": "Hello, this is Switchboard’s independent council-services AI demo. We use public information and fictional records, and this call may be recorded. What would you like help with?",
+  "services": "Council tax: Payments, moving home, account queries and routes to discounts or support.\nParking, Permits and Penalty Charge Notices (PCNs): Permit applications and renewals, evidence and the formal PCN dispute route.\nRecycling, waste and bin collections: Collection guidance, missed bins, bulky items and assisted-collection enquiries.\nHousing, homes and homelessness: Council repairs, housing-register navigation and homelessness support routes.\nHousing benefit: Claim guidance, changes, evidence, payments and decision explanations.\nLandlords and owners: Property licensing, letting to the council and bringing empty properties back into use.",
+  "serviceArea": "Newham-inspired demonstration; no actual council systems connected.",
+  "businessHours": "Demo only. Actual service hours vary; use the relevant official council page.",
+  "timezone": "Europe/London",
+  "tone": "warm",
+  "language": "en-GB",
+  "instructions": "Use a calm, natural conversation and identify the service without making the caller navigate a menu. This is an independent demo, not Newham Council. Public questions do not need identity verification. Private fictional case access requires successful mobile approval; a reference is not verification. Read the relevant record rather than guessing. Keep case statuses, evidence, decisions, balances and history read-only. Only save an explicitly agreed contact preference, callback request or additional information, label it unverified and say saved only when the tool confirms. A saved note is not an official form submission, appeal or promised callback. Newham says PCN disputes are not discussed by phone or email; direct the caller to its statutory route. Never collect card details, passwords, National Insurance numbers, immigration or medical records. Never decide benefits, housing priority, homelessness eligibility, discounts or licences. For a real emergency or urgent housing need, direct to the appropriate official human route; do not ask the caller to wait for a demo callback. No live council scheduler is connected. If a test calendar is enabled separately, book only a clearly described DEMO callback after caller agreement, never a waste collection, housing viewing or contractor visit. If evidence is missing or a question is outside the approved notes, say so and offer a human enquiry. Use plain English, clarify one thing at a time, and finish with what actually happened.",
+  "customerRecordsEnabled": true,
+  "customerCreateEnabled": false,
+  "customerReferenceColumn": "Resident reference",
+  "customerPhoneColumn": "Verification mobile",
+  "customerFields": [
+    {
+      "key": "display_name",
+      "source": "Display name",
+      "label": "Demo resident name",
+      "readable": true,
+      "writable": false
+    },
+    {
+      "key": "service",
+      "source": "Service section",
+      "label": "Service section",
+      "readable": true,
+      "writable": false
+    },
+    {
+      "key": "case_reference",
+      "source": "Case reference",
+      "label": "Fictional case reference",
+      "readable": true,
+      "writable": false
+    },
+    {
+      "key": "case_type",
+      "source": "Case type",
+      "label": "Enquiry type",
+      "readable": true,
+      "writable": false
+    },
+    {
+      "key": "case_status",
+      "source": "Case status",
+      "label": "Recorded demo case status",
+      "readable": true,
+      "writable": false
+    },
+    {
+      "key": "case_summary",
+      "source": "Case summary",
+      "label": "Fictional case summary",
+      "readable": true,
+      "writable": false
+    },
+    {
+      "key": "case_history",
+      "source": "Case history",
+      "label": "Fictional case history",
+      "readable": true,
+      "writable": false
+    },
+    {
+      "key": "evidence_status",
+      "source": "Evidence status",
+      "label": "Evidence checklist only",
+      "readable": true,
+      "writable": false
+    },
+    {
+      "key": "next_step",
+      "source": "Next step",
+      "label": "Permitted next step",
+      "readable": true,
+      "writable": false
+    },
+    {
+      "key": "contact_preference",
+      "source": "Contact preference",
+      "label": "Contact preference",
+      "readable": true,
+      "writable": true
+    },
+    {
+      "key": "callback_request",
+      "source": "Callback request",
+      "label": "Unverified callback request",
+      "readable": true,
+      "writable": true
+    },
+    {
+      "key": "additional_information",
+      "source": "Additional information",
+      "label": "Unverified caller information",
+      "readable": true,
+      "writable": true
+    },
+    {
+      "key": "internal_routing",
+      "source": "Internal routing",
+      "label": "Internal routing note",
+      "readable": false,
+      "writable": false
+    },
+    {
+      "key": "data_notice",
+      "source": "Data notice",
+      "label": "Demo data notice",
+      "readable": true,
+      "writable": false
+    },
+    {
+      "key": "public_source",
+      "source": "Public source",
+      "label": "Official guidance source",
+      "readable": true,
+      "writable": false
+    }
+  ],
+  "customerUpdatesEnabled": false,
+  "demoDataset": "",
+  "phoneNumber": "",
+  "smsEnabled": false,
+  "ownerAlertNumber": "",
+  "escalationPhone": "",
+  "bookingEnabled": false,
+  "approvedBookingEnabled": false,
+  "bookingService": "DEMO council callback",
+  "bookingDuration": 30,
+  "escalationPersonAction": "callback",
+  "escalationUrgentAction": "callback",
+  "escalationComplaintAction": "callback",
+  "escalationUnansweredAction": "callback",
+  "intakeFields": [
+    {
+      "key": "service_section",
+      "label": "Service section",
+      "question": "Which council service is your request about?",
+      "required": true
+    },
+    {
+      "key": "request",
+      "label": "What help is needed",
+      "question": "What would you like the team to help with?",
+      "required": true
+    }
+  ],
+  "knowledgeText": "This independent demonstration is not affiliated with Newham Council. Public service information is a snapshot checked on 25 November 2026. All imported residents and case histories are fictional. No real council transaction, decision, account or booking system is connected.",
+  "knowledgeUrls": ""
+}

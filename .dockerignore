@@ -1,0 +1,12 @@
+*
+!package.json
+!package-lock.json
+!server.mjs
+!src/
+!src/**
+!examples/
+!examples/datasets/
+!examples/datasets/**
+!public/
+!public/**
+public/voice-client.js

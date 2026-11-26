@@ -1,0 +1,8 @@
+{
+  "repository": "https://github.com/Graphify-Labs/graphify",
+  "commit": "013a6461c31da6e003c0dea191aca84c94cb8d47",
+  "version": "0.9.118",
+  "python": "3.12",
+  "anyio": "4.15.1",
+  "mode": "local-code-only"
+}

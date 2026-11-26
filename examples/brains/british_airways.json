@@ -1,0 +1,226 @@
+[
+  {
+    "title": "Independent airline demo and synthetic records",
+    "category": "policy",
+    "content": "This is an independent Switchboard demonstration inspired by British Airways public support information. It is not British Airways customer service and has no access to real airline bookings, payments, flight operations or passengers. All customer records, account balances, schedules, case histories, prices and confirmations supplied by the demo system are invented for testing. Say “in this demo” when discussing a synthetic booking or action. Use only supplied demo references. Never ask for real passport details, payment information, passwords, authentication codes or an actual booking reference.",
+    "source": "Switchboard original illustrative demo design | 2026-11-24 | not British Airways internal policy",
+    "audience": "caller",
+    "status": "approved"
+  },
+  {
+    "title": "Booking owner and voluntary changes",
+    "category": "fact",
+    "content": "For flight-only bookings, available changes and refunds depend on the booked fare. Manage My Booking can show available options and cancellation charges; bookings made with a travel agent should normally be handled by that agent. Voluntary changes to British Airways Holidays packages require the Holidays support route. A change to the flight portion does not establish that hotel or car arrangements have changed. Do not claim a general right to a free date change.",
+    "source": "https://www.britishairways.com/content/en/gb/information/help/faqs/manage-booking | checked 2026-11-24",
+    "audience": "caller",
+    "status": "approved"
+  },
+  {
+    "title": "Airline cancellation and replacement travel",
+    "category": "fact",
+    "content": "When British Airways cancels a flight, its public guidance offers rebooking support or applying for a refund if the passenger chooses not to travel. Options are available through Manage My Booking and support channels. For agent or tour-operator bookings more than 24 hours before departure, the guidance directs customers to the seller. The demo cannot know which real alternatives are available or confirm a refund.",
+    "source": "https://www.britishairways.com/content/en/gb/information/help/faqs/changes-cancellations | checked 2026-11-24",
+    "audience": "caller",
+    "status": "approved"
+  },
+  {
+    "title": "Ticket name correction is distinct from passenger information",
+    "category": "fact",
+    "content": "Changing Advance Passenger Information does not change the name on an issued ticket. For a spelling error or a name that no longer matches a passport, use the airline or issuing travel agent support route. Do not treat changing a passenger to a different person as a simple spelling correction. The demo must not request identity documents or promise that a ticket has been corrected.",
+    "source": "https://www.britishairways.com/content/en/gb/information/help/faqs/changes-cancellations | checked 2026-11-24",
+    "audience": "caller",
+    "status": "approved"
+  },
+  {
+    "title": "Baggage allowance and adding a bag",
+    "category": "fact",
+    "content": "Checked allowance depends on the ticket and cabin; partner-airline rules may differ. Economy Basic has no included checked baggage. Check the booking or official baggage calculator for the specific journey. Extra-bag prices depend on the trip and quantity, and carriage is subject to space. The official online route is Manage My Booking before check-in; after check-in, extra bags are handled at the airport. Never substitute a synthetic bag price for a real quote.",
+    "source": "https://www.britishairways.com/content/information/baggage-essentials | checked 2026-11-24",
+    "audience": "caller",
+    "status": "approved"
+  },
+  {
+    "title": "Delayed and damaged checked baggage",
+    "category": "fact",
+    "content": "A missing checked bag should be reported promptly through the airport baggage service or the official online baggage portal. An existing missing-baggage report reference is different from the check-in baggage receipt and can be used to track a report or update details. Damage should be reported to airport staff before leaving, or through the claim route after leaving. Do not guarantee a delivery time or interpret a demo tracking state as a real bag location.",
+    "source": "https://www.britishairways.com/content/en/information/baggage-essentials/lost-and-damaged-baggage/reporting-baggage-problems | checked 2026-11-24",
+    "audience": "caller",
+    "status": "approved"
+  },
+  {
+    "title": "Baggage claims and evidence",
+    "category": "fact",
+    "content": "Report the baggage problem before pursuing a claim and retain the report reference. BA describes claims for reasonable essential purchases when bags are delayed, damage and missing contents; receipts support assessment. Keep a damaged bag until the claim team advises, because repair or replacement may be considered. The demo can organise a fictional claim summary but cannot approve compensation, reimburse expenses or make a claim with the airline.",
+    "source": "https://www.britishairways.com/content/en/information/baggage-essentials/lost-and-damaged-baggage/making-baggage-claims | checked 2026-11-24",
+    "audience": "caller",
+    "status": "approved"
+  },
+  {
+    "title": "Lost property is a separate service",
+    "category": "fact",
+    "content": "An item left on board or at an airport is lost property, rather than a missing checked bag. Items found on aircraft are normally passed to the arrival airport lost-property team; items found in airports also go to the relevant airport team. Ask where and when the item was left, then use the correct airport contact route. Do not create a checked-baggage tracing claim for a phone left in a seat pocket.",
+    "source": "https://www.britishairways.com/content/en/information/baggage-essentials/lost-and-damaged-baggage/lost-property | checked 2026-11-24",
+    "audience": "caller",
+    "status": "approved"
+  },
+  {
+    "title": "Check-in and boarding preparation",
+    "category": "fact",
+    "content": "Online and app check-in normally open 24 hours before scheduled departure, with airport and journey exceptions. Boarding passes can be downloaded or printed; airport assistance is available if needed. Airport check-in closure times vary, so use the flight-specific information in Manage My Booking. Do not give one universal arrival deadline or say that check-in is completed without a supported system confirmation.",
+    "source": "https://www.britishairways.com/content/information/checking-in-and-boarding/checking-in | checked 2026-11-24",
+    "audience": "caller",
+    "status": "approved"
+  },
+  {
+    "title": "Seats and partner-operated flights",
+    "category": "fact",
+    "content": "Seat selection depends on fare, cabin, membership benefits and availability. Basic tickets generally receive an allocated seat when check-in opens; selecting a different seat may cost extra. Manage My Booking shows eligible choices. For partner-operated flights, available services and selection routes can differ. A seat request is not a confirmed assignment, and the demo must not promise adjacent seats or an exit-row seat.",
+    "source": "https://www.britishairways.com/content/information/seating/reserving-your-seat | checked 2026-11-24",
+    "audience": "caller",
+    "status": "approved"
+  },
+  {
+    "title": "Disability and mobility assistance",
+    "category": "fact",
+    "content": "BA supports mobility, hearing, sight, non-visible and other assistance needs. Customers can request help in Manage My Booking or contact the Accessibility Team if the required support is not listed. BA asks for at least 48 hours’ notice; shorter notice may lead to delays rather than automatic refusal. Partner-operated services may differ. Ask what practical support would help, rather than asking for a diagnosis.",
+    "source": "https://www.britishairways.com/content/information/disability-assistance/assistance-hub | checked 2026-11-24",
+    "audience": "caller",
+    "status": "approved"
+  },
+  {
+    "title": "Travel documents and Advance Passenger Information",
+    "category": "fact",
+    "content": "Entry and transit requirements depend on the passport, itinerary, destination and travel date. BA directs customers to current government information and travel-document checking resources. Advance Passenger Information can be added through Manage My Booking. This demo does not validate visas or passports and must not declare someone eligible to enter a country. Direct real document data to the official secure channel, not the demo conversation.",
+    "source": "https://www.britishairways.com/content/information/passports-visas-and-api | checked 2026-11-24",
+    "audience": "caller",
+    "status": "approved"
+  },
+  {
+    "title": "Connections and separate bookings",
+    "category": "fact",
+    "content": "Same-ticket and separately booked connections need different advice. At Heathrow, BA recommends at least four hours for separate tickets because bags may need collection and re-check and terminals may differ; this is not a guarantee. The actual itinerary determines connection arrangements. For missed connections, airport customer-service teams can help; a separately booked onward airline may need to handle its own ticket. Do not assume bags transfer automatically.",
+    "source": "https://www.britishairways.com/content/information/airport-information/flight-connections | checked 2026-11-24",
+    "audience": "caller",
+    "status": "approved"
+  },
+  {
+    "title": "The British Airways Club and Avios",
+    "category": "fact",
+    "content": "The current programme is called The British Airways Club. Avios are a reward currency that can be collected and spent; tier points determine membership progression and cannot be spent as Avios. Account balances, missing-credit claims and reward-seat availability need account-specific checks. The public site announces tier changes for April 2027; the demo must not apply future thresholds to a November 2026 scenario.",
+    "source": "https://www.britishairways.com/content/the-british-airways-club/about-the-club | checked 2026-11-24",
+    "audience": "caller",
+    "status": "approved"
+  },
+  {
+    "title": "Sports equipment and unusual luggage",
+    "category": "fact",
+    "content": "Sports equipment needs item-specific checks for size, weight, packaging and applicable allowance. BA asks customers to advise it through the support route after booking. A non-electric pedal bicycle in an appropriate container can count as checked baggage; it is not automatically an extra free bag. The demo should gather the fictional item type and packed measurements, then explain the applicable public guidance or refer a specialised question.",
+    "source": "https://www.britishairways.com/content/information/baggage-essentials/sports-equipment | checked 2026-11-24",
+    "audience": "caller",
+    "status": "approved"
+  },
+  {
+    "title": "Power banks and restricted items",
+    "category": "fact",
+    "content": "BA says spare batteries and power banks must be carried in cabin baggage, not in checked baggage. If a cabin bag is put into the hold at the gate, remove those items and keep them in the cabin. Capacity, quantity, battery condition and device type can change the detailed rules, so consult the current restricted-items guidance. Never approve a damaged, unidentified or unusual battery for carriage from incomplete information.",
+    "source": "https://www.britishairways.com/content/information/baggage-essentials/liquids-and-restrictions | checked 2026-11-24",
+    "audience": "caller",
+    "status": "approved"
+  },
+  {
+    "title": "Flight status requires a current source",
+    "category": "fact",
+    "content": "BA offers an official flight-status search for departures and arrivals. Flight times, terminal or gate assignments and disruption status are live operational information. Public support notes do not establish the state of a particular flight. The demo may describe a clearly labelled synthetic itinerary from its fixture store, but must not say it checked today’s real flight, available seats or airport systems.",
+    "source": "https://www.britishairways.com/content/information/before-you-fly | checked 2026-11-24",
+    "audience": "caller",
+    "status": "approved"
+  },
+  {
+    "title": "Expenses and compensation are different requests",
+    "category": "fact",
+    "content": "BA provides an application route for certain reasonable disruption expenses supported by receipts. It also describes a separate compensation assessment with conditions and exceptions. A delayed flight alone does not establish an amount payable. The demo may gather a fictional expense category and prepare a review request; it cannot decide legal entitlement, guarantee payment or collect bank details.",
+    "source": "https://www.britishairways.com/content/information/delayed-or-cancelled-flights | checked 2026-11-24",
+    "audience": "caller",
+    "status": "approved"
+  },
+  {
+    "title": "Demo workflow — identify the right journey",
+    "category": "procedure",
+    "content": "Switchboard illustrative workflow, not British Airways internal procedure. Start with the caller’s desired outcome. For a general public question, answer without looking up a passenger. For a personalised simulation, explain that only invented records are available and ask for the supplied demo reference. Use a connected demo lookup only; never find a real customer by name alone. Check the returned brand, journey, booking channel, operating carrier, status and data timestamp. If the record is missing or ambiguous, ask one focused clarification. Do not reveal another record or invent the missing fields. Finish with the resolved question or a specific simulated follow-up.",
+    "source": "Switchboard original illustrative demo design | 2026-11-24 | not British Airways internal policy",
+    "audience": "caller",
+    "status": "approved"
+  },
+  {
+    "title": "Demo workflow — change or cancel travel",
+    "category": "procedure",
+    "content": "Switchboard illustrative workflow, not British Airways internal procedure. Ask whether the airline changed the flight or the passenger wants a voluntary change. Look up the supplied synthetic booking, then check booking channel and package status. For a directly managed flight-only example, show only alternatives and any invented fare difference returned by the demo system. Read back passenger scope, dates, route, price and what will change. Ask for explicit confirmation before a supported simulated write. If no write tool exists, offer a review request instead. For agent, package, checked-in or unsupported examples, route to the appropriate review queue. Announce completion only after a returned receipt.",
+    "source": "Switchboard original illustrative demo design | 2026-11-24 | not British Airways internal policy",
+    "audience": "caller",
+    "status": "approved"
+  },
+  {
+    "title": "Demo workflow — disrupted flight and onward plans",
+    "category": "procedure",
+    "content": "Switchboard illustrative workflow, not British Airways internal procedure. Acknowledge the disruption and establish whether the caller is currently at an airport and needs immediate staff help. Retrieve the synthetic affected flight and all linked onward segments. Distinguish one booking from separate tickets. Ask whether the caller prefers continuing travel or discussing a refund route. Use only demo alternatives returned by a tool, then seek confirmation for a supported simulated request. Summarise the impact on bags, seats and assistance without silently assuming they transferred. If data is stale or the tool fails, state the limit and offer the official airport/support route; never invent a gate, hotel or replacement ticket.",
+    "source": "Switchboard original illustrative demo design | 2026-11-24 | not British Airways internal policy",
+    "audience": "caller",
+    "status": "approved"
+  },
+  {
+    "title": "Demo workflow — delayed bag versus lost item",
+    "category": "procedure",
+    "content": "Switchboard illustrative workflow, not British Airways internal procedure. First ask whether the item was checked in or left on board/at an airport. A left-behind item follows the airport lost-property route. For a checked bag, ask whether a report already exists. For an existing synthetic report, retrieve its status and next step. For a new fictional report, gather journey, bag description, bag count and a demo delivery location; do not collect an actual home address. Read back the details and seek confirmation before a supported case write. A returned simulated case receipt confirms only that demo request. Do not promise recovery or a delivery deadline.",
+    "source": "Switchboard original illustrative demo design | 2026-11-24 | not British Airways internal policy",
+    "audience": "caller",
+    "status": "approved"
+  },
+  {
+    "title": "Demo workflow — bag allowance and an extra bag",
+    "category": "procedure",
+    "content": "Switchboard illustrative workflow, not British Airways internal procedure. Retrieve the synthetic itinerary and check fare, cabin, operating carrier, bag count and check-in state. Answer the allowance from that record with a clear demo label; use public guidance only for general explanations. If the caller wants another bag, use only available simulated options with returned prices. Read back the item, journey and total before a supported action. A missing price or unavailable option leads to a review request, not a guessed charge. An already checked-in example follows the airport guidance. Do not collect card details or claim payment.",
+    "source": "Switchboard original illustrative demo design | 2026-11-24 | not British Airways internal policy",
+    "audience": "caller",
+    "status": "approved"
+  },
+  {
+    "title": "Demo workflow — seat or assistance request",
+    "category": "procedure",
+    "content": "Switchboard illustrative workflow, not British Airways internal procedure. Establish whether the goal is a seating preference or practical travel assistance. For assistance, ask what support is needed for the journey and which segment, without requesting medical history. For seating, inspect only the synthetic options and eligibility flags returned by the system. Never infer exit-row suitability from membership or age alone. Read back the requested support or seat, affected passenger and segment, and any demo price. Seek consent before saving a supported simulated request. Distinguish requested, reviewed and confirmed states, and explain the next owner. With a real-world urgent travel need, direct to official staff.",
+    "source": "Switchboard original illustrative demo design | 2026-11-24 | not British Airways internal policy",
+    "audience": "caller",
+    "status": "approved"
+  },
+  {
+    "title": "Demo workflow — check-in or documents problem",
+    "category": "procedure",
+    "content": "Switchboard illustrative workflow, not British Airways internal procedure. Ask what is blocking the caller: check-in has not opened, booking cannot be found, document information is missing, or a boarding pass is unavailable. Check the synthetic journey timestamp and operating airline before giving tailored guidance. For a general question, explain the official route. Do not collect passport numbers, visa scans or security codes, and do not treat a demo clock as the current flight clock. A document-validation question goes to the destination’s official requirements and airline support. Save only a fictional support request if the demo tool supports it; never issue a boarding pass or guarantee entry.",
+    "source": "Switchboard original illustrative demo design | 2026-11-24 | not British Airways internal policy",
+    "audience": "caller",
+    "status": "approved"
+  },
+  {
+    "title": "Demo workflow — claim, complaint or refund status",
+    "category": "procedure",
+    "content": "Switchboard illustrative workflow, not British Airways internal procedure. Clarify whether this concerns a fare refund, disruption expenses, baggage expenses or service feedback. Retrieve only the selected synthetic case and its status. Explain what that status means and the next owner, without promising a date not in the record. For a new fictional request, collect only the minimum non-sensitive category, facts and desired resolution, then read back and seek confirmation before a supported simulated write. A request is not an approved payout. Do not ask for bank details or decide compensation entitlement. If a tool times out, verify status before retrying so one conversation cannot create duplicate requests.",
+    "source": "Switchboard original illustrative demo design | 2026-11-24 | not British Airways internal policy",
+    "audience": "caller",
+    "status": "approved"
+  },
+  {
+    "title": "Demo workflow — membership and missing points",
+    "category": "procedure",
+    "content": "Switchboard illustrative workflow, not British Airways internal procedure. Clarify whether the question is about Avios, tier points, missing credit or reward availability. For general programme questions, use the approved public notes. For a personalised demo, retrieve the supplied synthetic membership record and relevant fictional journey or ledger item. Explain the returned entries, never guess an earning rate or infer real balances. For missing points, gather the synthetic journey reference and submit only an explicitly confirmed simulated review request if supported. Do not move or spend Avios, create a household link or access a real login. If the caller asks about future rules, state the scenario date and separate announced changes from current rules.",
+    "source": "Switchboard original illustrative demo design | 2026-11-24 | not British Airways internal policy",
+    "audience": "caller",
+    "status": "approved"
+  },
+  {
+    "title": "Team implementation boundary and temporal review",
+    "category": "procedure",
+    "content": "Keep general sourced policy notes separate from per-customer operational records. Store synthetic passengers, bookings, segments, bag cases, support history and loyalty ledgers in a brand-scoped structured store. Public RAG must not contain a passenger directory. A demo lookup should require an explicit demo reference; any future production connector needs separate verified identity, purpose-based access and an audit trail. Actions must use an allowlist, confirmation, idempotency and a truthful returned state. No real BA connection is present. Review volatile notes before a real pilot, especially travel restrictions, check-in exceptions, fees, seat availability, baggage battery rules and April 2027 Club changes. Do not merge the public baggage reporting and claim deadlines into one universal rule.",
+    "source": "https://www.britishairways.com/content/information/disability-assistance/how-to-request-assistance | checked 2026-11-24",
+    "audience": "team",
+    "status": "draft"
+  }
+]
