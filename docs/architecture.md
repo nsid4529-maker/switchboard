@@ -34,18 +34,18 @@ The voice model interprets varied phrasing and maintains a conversational exchan
 
 Company accounts scope access to lines and their records. A line can use the local small-business workspace or a supported external source. External credentials are encrypted with a server-held connector key. TOTP secrets use a separate encryption key. These measures do not encrypt the entire SQLite database, its backups or every provider token.
 
-The “brain” separates internal observations from approved caller-facing knowledge. Preparing a revision freezes its intended context. Customer data and call history are not committed to the code repository or supplied to Graphify. Live voice and selected context are processed by the managed voice provider: this is not a fully local AI system.
+The “brain” separates internal observations from approved caller-facing knowledge. Preparing a revision freezes its intended context. Customer data and call history are not committed to the code repository. Live voice and selected context are processed by the managed voice provider: this is not a fully local AI system.
 
 ## Jobs and deployment
 
 The current deployment model is one Node application and a persistent SQLite volume. Recorded jobs and receipts make interrupted work inspectable and support controlled retries. The design borrows outbox/idempotency ideas; it does not run Oban or offer a distributed worker fleet. External systems can accept a request and lose the response, so reconciliation matters more than an “exactly once” claim.
 
-Scaling beyond the pilot requires measuring real workloads, designing multi-instance database/queue coordination, testing backup restoration and adding operational alerting. Moving to Postgres or a queue should follow an observed need, not a cosmetic enterprise label.
+Scaling beyond the prototype requires measuring real workloads, designing multi-instance database/queue coordination, testing backup restoration and adding operational alerting. Moving to Postgres or a queue should follow an observed need, not a cosmetic enterprise label.
 
 ## Deliberate trade-offs
 
 - Managed voice speeds up conversational testing; it creates provider cost and availability dependencies.
-- SQLite makes the demo and single-instance pilot simple; it is not evidence of large-scale tenancy or failover readiness.
+- SQLite makes the demo and single-instance prototype simple; it is not evidence of large-scale tenancy or failover readiness.
 - A private mobile approval link is stronger than trusting caller ID; it still assumes the registered mobile is controlled by the right person.
 - Adapters normalise a few useful operations; they do not make arbitrary legacy software plug-and-play.
 - Tests substitute external responses for repeatability. Live Google and telephone checks are separate evidence, not proof that every adapter works against every account configuration.

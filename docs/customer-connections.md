@@ -20,7 +20,7 @@ The SMS link uses a URL fragment, removed from browser history on page load; its
 
 For new customers, the link goes only to the supported incoming phone number. Caller ID is not treated as proof: the link must be approved. Withheld callers, unsupported destinations and duplicate contacts need the team. Only after verification can configured editable fields be saved into a new reference. Creation is enabled separately from reading existing records. Current number support is UK mobile and North American numbering patterns; a syntactically valid number is not proof of mobile service or delivery.
 
-This proves access to a phone, not legal identity, employment, ownership of a company account or suitability for high-impact transactions. SMS is vulnerable to number reassignment, SIM swap and phishing. Use for routine enquiries and preferences; account recovery, changing verification contacts, financial/medical/legal disclosure and high-impact actions need a stronger company authentication integration. Never ask callers to speak passwords, codes or approval links. See [NIST's authentication guidance, including restricted PSTN authentication](https://pages.nist.gov/800-63-4/sp800-63b.html). The pilot does not claim an NIST assurance level or full compliance.
+This proves access to a phone, not legal identity, employment, ownership of a company account or suitability for high-impact transactions. SMS is vulnerable to number reassignment, SIM swap and phishing. Use for routine enquiries and preferences; account recovery, changing verification contacts, financial/medical/legal disclosure and high-impact actions need a stronger company authentication integration. Never ask callers to speak passwords, codes or approval links. See [NIST's authentication guidance, including restricted PSTN authentication](https://pages.nist.gov/800-63-4/sp800-63b.html). The prototype does not claim an NIST assurance level or full compliance.
 
 ## Changes and booking
 
@@ -30,7 +30,7 @@ This proves access to a phone, not legal identity, employment, ownership of a co
 
 Standard availability and booking routes require verified customer access on enabled lines. A newly verified customer must first have a saved record. The durable Google booking includes the customer reference and the customer view joins the same booking outcome. Only confirmed results may be spoken as confirmed. Existing single-instance booking safeguards, resource limitations and external-calendar race caveats remain in [Google Calendar documentation](small-business-workspace.md).
 
-Customer records, phone numbers, change history and verification metadata are private persistent application data, excluded from exports and Graphify. This pilot has no automatic customer-data retention/deletion UI. The operator must protect the volume and backups and establish a retention process before real client rollout. Company-specific write permissions and supported verification strength require explicit operator review; a free-text instruction cannot grant a new capability.
+Customer records, phone numbers, change history and verification metadata are private persistent application data, excluded from exports. This prototype has no automatic customer-data retention/deletion UI. The operator must protect the volume and backups and establish a retention process before real client rollout. Company-specific write permissions and supported verification strength require explicit operator review; a free-text instruction cannot grant a new capability.
 
 ## Verification performed
 
@@ -38,6 +38,6 @@ Automated coverage exercises import parsing/preview/atomicity, duplicate rejecti
 
 The public approval route is `/verify` and only token holders can review/approve through `POST /api/identity/approval`. Administrator import/review endpoints are under `/api/lines/:id/customers`; they require the existing operator session. These are not external CRM push credentials. New live connectors should reuse the same permissions and scoped call tools while implementing source-specific concurrency, IDs, authentication and read/write capability reporting.
 
-## Hosted pilot status
+## Hosted prototype status
 
-Deployment `10b54ebd-782f-4d87-a0e7-1913458b0c9f` succeeded. The separate Customer data · verification pilot draft has two fictional imported customers. Retell preparation returned HTTP 402 (account balance); this new draft is not prepared or activated. The existing HVAC number configuration remains revision 84. No real verification SMS was sent. Across the full suite and focused follow-up, all 192 current tests passed; live new-agent acceptance remains blocked on Retell credit.
+Deployment `10b54ebd-782f-4d87-a0e7-1913458b0c9f` succeeded. The separate Customer data · verification prototype draft has two fictional imported customers. Retell preparation returned HTTP 402 (account balance); this new draft is not prepared or activated. The existing HVAC number configuration remains revision 84. No real verification SMS was sent. Across the full suite and focused follow-up, all 192 current tests passed; live new-agent acceptance remains blocked on Retell credit.

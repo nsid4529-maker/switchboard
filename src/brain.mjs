@@ -69,7 +69,7 @@ export class Brain {
       const previous = id ? this.entry(lineId, id) : null;
       if (previous && previous.revision !== input.revision) throw new AppError(409, 'This brain note changed. Reload before saving.');
       const entries = this.entries(lineId);
-      if (!previous && entries.length >= 200) throw new AppError(400, 'This pilot supports 200 brain notes per line, including archived notes.');
+      if (!previous && entries.length >= 200) throw new AppError(400, 'This prototype supports 200 brain notes per line, including archived notes.');
       if (readable(values) && entries.filter(entry => entry.id !== id && readable(entry)).reduce((total, entry) => total + entry.content.length, values.content.length) > 64000)
         throw new AppError(400, 'Keep approved caller knowledge within 64,000 characters per line.');
       let observation;

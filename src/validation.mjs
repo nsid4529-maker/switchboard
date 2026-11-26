@@ -24,7 +24,7 @@ const limits = { customerReferenceColumn:80, customerPhoneColumn:80, workflowGoa
   serviceArea: 800, businessHours: 800, timezone: 80, voiceId: 120, instructions: 4000,
   phoneNumber: 16, escalationPhone: 16, ownerAlertNumber: 16, knowledgeText: 16000, knowledgeUrls: 10000 };
 const choices = { bookingProvider:['google','microsoft'], tone: ['warm', 'professional', 'concise'], language: ['en-GB', 'en-US'],
-  demoDataset: ['', 'vodafone', 'british_airways', 'hvac'],
+  demoDataset: ['', 'hvac'],
   ...Object.fromEntries(Object.values(escalationFields).map(field => [field, escalationActions])),
   workflow: ['receptionist', 'custom_workflow', 'removals_enquiry', 'service_enquiry', 'installation_quote', 'callback'] };
 

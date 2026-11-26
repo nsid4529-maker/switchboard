@@ -2,7 +2,7 @@
 
 An agent-assisted AI receptionist and customer-workflow prototype. A caller can ask a business question, verify access to their customer record, confirm an allowed change and book an appointment. The business controls the knowledge, fields and actions available to its receptionist.
 
-**Portfolio project by Siddarth Nair.** Built with substantial coding-agent assistance. This is a working prototype with live pilot checks and simulated integration tests, not a claim of a production-ready autonomous contact centre.
+**Portfolio project by Siddarth Nair.** Built with substantial coding-agent assistance. This is a working prototype with live prototype checks and simulated integration tests, not a claim of a production-ready autonomous contact centre.
 
 ![Switchboard local demo: company workspace, customer information and workflow evidence](docs/assets/demo.gif)
 
@@ -41,7 +41,7 @@ npm run build            # browser voice SDK bundle
 
 | Area | Implementation and evidence | Boundary |
 | --- | --- | --- |
-| Voice receptionist | Retell browser and telephone integration; owner tested two-way and longer conversations | Qualitative pilot feedback, not a latency or call-volume benchmark |
+| Voice receptionist | Retell browser and telephone integration; owner tested two-way and longer conversations | Qualitative prototype feedback, not a latency or call-volume benchmark |
 | Company workspace | Separate accounts, per-line rules, customer/request screens, CSV/JSON/Excel imports | Single Node process and SQLite database |
 | Client brain | Draft/internal/approved notes and frozen prepared revisions | Curated knowledge, not a self-training model or local vector database |
 | Caller access and updates | Signed tool requests, call-bound approval via the registered mobile, permitted fields, version checks and receipts | Mobile possession is not proof of legal identity; higher-risk actions need stronger verification |
@@ -108,6 +108,6 @@ The next useful step is a measured pilot: complete a real verified caller workfl
 
 ## Tools and provenance
 
-[Provenance notes](docs/references.md) distinguish code dependencies from ideas reviewed. Graphify is optional developer code-mapping tooling, not the client brain. Ponytail guided development choices; it is not a runtime service. Oban influenced job/outbox thinking, but this Node project does not embed the Elixir Oban library. No research speech models from the referenced repositories are bundled.
+[Provenance notes](docs/references.md) distinguish code dependencies from ideas reviewed. Ponytail guided development choices; it is not a runtime service. Oban influenced job/outbox thinking, but this Node project does not embed the Elixir Oban library. No research speech models from the referenced repositories are bundled.
 
-All included example customers are synthetic. Vodafone, British Airways and council examples are independent demonstrations, not integrations endorsed by those organisations. The public snapshot excludes live credentials, databases, call logs and private operational exports. Dependencies retain their own licences. No project-wide open-source licence has been selected; public visibility alone does not grant unrestricted reuse.
+All included example companies and customers are fictional and synthetic. The public snapshot excludes live credentials, databases, call logs and private operational exports. Dependencies retain their own licences. The code is released under the [MIT licence](LICENSE).

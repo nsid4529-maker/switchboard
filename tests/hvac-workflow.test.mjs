@@ -41,7 +41,7 @@ test('writes require immutable permission, inbound phone, selected customer, sco
  const read=store.create({demoDataset:'hvac'});store.setPrepared(read.id,{agentId:'readonly',revision:read.revision,version:0});
  store.update(read.id,{revision:read.revision,customerUpdatesEnabled:true});
  assert.throws(()=>demo.updateCustomer({...call,agent_id:'readonly'},args));
- assert.throws(()=>validateProfile({...line,demoDataset:'vodafone'}));
+ assert.throws(()=>validateProfile({...line,demoDataset:'telecoms'}));
  assert.throws(()=>validateProfile({...line,customerUpdatesEnabled:false}));
  const names=buildTools(line,'https://example.com/hook').map(x=>x.name);assert.deepEqual(names,['end_call','lookup_demo_customer','update_customer_record','check_availability','book_appointment']);
  const testLine={...line,bookingEnabled:false,customerUpdatesEnabled:false};assert.deepEqual(buildTools(testLine,'https://example.com/hook').map(x=>x.name),['end_call','lookup_demo_customer']);assert.match(buildPrompt(line),/real event in the test Google calendar/);

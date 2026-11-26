@@ -181,7 +181,7 @@ export class Store {
   }
   jobs(lineId) {
     if (lineId) this.line(lineId);
-    // shortcut: newest 1,000 analysed telephone calls; add pagination before a larger pilot.
+    // shortcut: newest 1,000 analysed telephone calls; add pagination before a larger prototype.
     const fields = { caller_name: 200, callback_number: 80, postcode: 80, request: 4000, preferred_time: 1000, missing_details: 2000, call_outcome: 40, escalation_trigger: 40, unanswered_question_count: 8 };
     const projection = Object.entries(fields).map(([key, limit]) =>
       `'${key}', CASE WHEN json_type(calls.value, '$.analysis.custom_analysis_data.${key}') = 'text'

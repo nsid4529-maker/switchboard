@@ -37,7 +37,7 @@ export class GoogleConnection {
   }
   begin(session) {
     if (!this.configured) throw new AppError(503, `Set ${this.provider.toUpperCase()}_CLIENT_ID and ${this.provider.toUpperCase()}_CLIENT_SECRET on the server first.`);
-    if (this.connected) throw new AppError(409, `${this.label} Calendar is already connected. Account replacement is not supported in this pilot.`);
+    if (this.connected) throw new AppError(409, `${this.label} Calendar is already connected. Account replacement is not supported in this prototype.`);
     for (const [key, value] of this.pending) if (value.expires < Date.now()) this.pending.delete(key);
     if (this.pending.size >= 20) throw new AppError(429, 'Too many pending connections. Try again in ten minutes.');
     const state = randomBytes(32).toString('hex');

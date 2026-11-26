@@ -152,7 +152,7 @@ export class Connections {
    if(!Array.isArray(page.records) || page.records.length>100 || (page.nextCursor!==null && typeof page.nextCursor!=='string'))fail(502,'The source returned an invalid customer page.');
    records.push(...page.records);if(records.length>500 || (records.length===500 && page.nextCursor))fail(400,'Initial connection import supports at most 500 customers. Use a smaller dedicated source; no partial import was performed.');
    cursor=page.nextCursor;if(cursor && seen.has(cursor))fail(502,'The source repeated a page. No import was performed.');if(cursor)seen.add(cursor);
-   if(seen.size>5)fail(400,'The source exceeds the bounded pilot import.');
+   if(seen.size>5)fail(400,'The source exceeds the bounded prototype import.');
   }while(cursor);
   if(new Set(records.map(record=>record.id)).size!==records.length)fail(409,'The source returned duplicate customer IDs. No import was performed.');
   const data=JSON.stringify(records.map(record=>this.project(row,record))),preview=this.customers.import(lineId,{revision:line.revision,format:'json',data});

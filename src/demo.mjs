@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { AppError } from './validation.mjs';
 
 const datasets = new Map();
-const prefixes = { vodafone: 'VF', british_airways: 'BA', hvac: 'HVAC' };
+const prefixes = { hvac: 'HVAC' };
 
 export function demoDataset(name) {
   if (!Object.hasOwn(prefixes, name)) throw new AppError(403, 'This line has no enterprise demo.');

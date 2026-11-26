@@ -30,7 +30,7 @@ export function createSheetsConnector({credentials={},config={},fetchImpl=fetch}
     }
     const chunks=[];let size=0;
     try {
-      for await(const chunk of response.body) {size+=chunk.length;if(size>8*1024*1024) {await response.body?.cancel().catch(()=>{});fail(413,'Spreadsheet response is too large for this pilot.');}chunks.push(chunk);}
+      for await(const chunk of response.body) {size+=chunk.length;if(size>8*1024*1024) {await response.body?.cancel().catch(()=>{});fail(413,'Spreadsheet response is too large for this prototype.');}chunks.push(chunk);}
       return JSON.parse(Buffer.concat(chunks).toString('utf8'));
     } catch(error) {if(error instanceof AppError)throw error;fail(502,'Google Sheets returned an unreadable response.');}
   }
@@ -51,7 +51,7 @@ export function createSheetsConnector({credentials={},config={},fetchImpl=fetch}
     const grid=sheet.data[0];if((grid.startRow || 0)!==0 || (grid.startColumn || 0)!==0 || !Array.isArray(grid.rowData))fail(400,'The worksheet must start with headers in row 1.');
     const rows=grid.rowData.map(row=>row.values || []);
     while(rows.length && !rows.at(-1).some(cell=>Object.keys(cell.effectiveValue || cell.userEnteredValue || {}).length)) rows.pop();
-    if(rows.length>2001 || rows.some(row=>row.length>30 && row.slice(30).some(cell=>Object.keys(cell.effectiveValue || cell.userEnteredValue || {}).length)))fail(400,'Use at most 2,000 customer rows and 30 columns in this pilot worksheet.');
+    if(rows.length>2001 || rows.some(row=>row.length>30 && row.slice(30).some(cell=>Object.keys(cell.effectiveValue || cell.userEnteredValue || {}).length)))fail(400,'Use at most 2,000 customer rows and 30 columns in this prototype worksheet.');
     const headerCells=rows.shift() || [];
     while(headerCells.length && !Object.keys(headerCells.at(-1).effectiveValue || headerCells.at(-1).userEnteredValue || {}).length)headerCells.pop();
     const headers=headerCells.map(cell=>cell.userEnteredValue?.stringValue ?? cell.effectiveValue?.stringValue);

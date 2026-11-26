@@ -87,7 +87,7 @@ export class CustomerRecords {
       }));
       return {reference:id,phone,fields};
     });
-    if (this.count(lineId)+records.length > 2000) fail('This pilot supports 2,000 imported customers per line.');
+    if (this.count(lineId)+records.length > 2000) fail('This prototype supports 2,000 imported customers per line.');
     const digest = hash(JSON.stringify([lineId,line.revision,records]));
     if (input.confirmed !== true) return {status:'preview', digest, count:records.length, sample:records.slice(0,3).map(({reference,fields}) => ({reference,fields})), message:'New records only. This is an imported snapshot; later changes are stored in Switchboard, not written back to the source file.'};
     if (input.digest !== digest) fail('Preview this exact file and mapping again before importing.',409);

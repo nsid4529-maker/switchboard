@@ -393,7 +393,7 @@ export function createApp({ env = process.env, store, provider, calendar, google
       if (path === '/api/lines' && req.method === 'GET') return json(res, 200, { lines: accounts.visibleLines(principal) });
       if (path === '/api/lines' && req.method === 'POST') {
         const input = await payload(req);
-        if (accounts.visibleLines(principal).length >= (principal.role==='company' ? 3 : 30)) throw new AppError(400, 'This pilot supports up to 30 line profiles.');
+        if (accounts.visibleLines(principal).length >= (principal.role==='company' ? 3 : 30)) throw new AppError(400, 'This prototype supports up to 30 line profiles.');
         return json(res, 201, { line: store.create({ ...(input.name === undefined ? {} : { name: input.name }),
           ...(input.businessName === undefined ? {} : { businessName: input.businessName }) },principal.companyId) });
       }

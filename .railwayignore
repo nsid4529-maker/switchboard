@@ -3,7 +3,6 @@
 data/
 .tools/
 node_modules/
-graphify-out/
 .git/
 *.log
 docs/

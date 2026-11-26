@@ -31,7 +31,7 @@ export class SmallBusinessWorkspace {
     const allowed=new Set(line.customerFields.map(field=>field.key));
     if(!Object.keys(input.fields).length || Object.entries(input.fields).some(([key,value])=>!allowed.has(key) || !text(value,1000)))fail(400,'Use only configured customer fields, up to 1,000 characters each.');
     if(current && input.phone!==undefined && input.phone!==current.phone)fail(400,'The verification mobile cannot be changed here. Contact the operator for a reviewed identity change.');
-    if(!current && (!supportedNumber(input.phone) || this.customers.count(lineId)>=2000))fail(400,'Use a supported UK/US mobile number; this pilot allows 2,000 customers per line.');
+    if(!current && (!supportedNumber(input.phone) || this.customers.count(lineId)>=2000))fail(400,'Use a supported UK/US mobile number; this prototype allows 2,000 customers per line.');
     if(!current && this.db.prepare('SELECT 1 FROM customer_records WHERE line_id=? AND phone=?').get(lineId,input.phone))fail(409,'This mobile already belongs to a customer on this line.');
     const ref=reference || `C-${randomUUID()}`,key=current?.customer_key || randomUUID(),version=input.version+1;
     const value={...(current?.value || {source:'Switchboard workspace'}),fields:{...Object.fromEntries(line.customerFields.map(field=>[field.key,''])),...current?.value.fields,...input.fields},updatedAt:new Date().toISOString()};

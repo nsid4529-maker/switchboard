@@ -355,7 +355,7 @@ function renderDemoState() {
   const enabled = Boolean(line()?.demoDataset);
   $('#demo-intro').textContent = line()?.demoDataset === 'hvac' ? 'Use a fictional HVAC reference on the connected phone line or in a browser voice test. The agent can read the linked property, equipment and job history. When enabled for the phone agent, agreed notes and Google appointments persist here. Browser practice remains read-only; no external customer CRM is connected.' : 'Choose a case, then use its reference in a browser voice test. The agent can explain the record and save an agreed demo request. No real company systems are connected.';
   $('#demo-workspace').hidden = !enabled;
-  const prefix = ({vodafone:'VF',british_airways:'BA',hvac:'HVAC'})[line()?.demoDataset] || 'VF';
+  const prefix = 'HVAC';
   $('#demo-customer-id').placeholder = `${prefix}-DEMO-0001`;
   $('#demo-id-help').textContent = `References run from ${prefix}-DEMO-0001 to ${prefix}-DEMO-0500. One fictional customer per voice call.`;
   $('#demo-status').textContent = demoLoading ? 'Loading fictional customer data…' : demoError || '';

@@ -29,7 +29,7 @@ export class Accounts {
     if (typeof companyName !== 'string' || !companyName.trim() || companyName.length>120 || /[\u0000-\u001f]/.test(companyName) || !emailAddress(email)) throw new AppError(400,'Enter a company name and a valid owner email.');
     const normalized=emailAddress(email);
     if (this.db.prepare('SELECT 1 FROM company_users WHERE email=?').get(normalized)) throw new AppError(409,'That email already has a company account.');
-    if (this.list().length>=100) throw new AppError(400,'This pilot supports up to 100 companies.');
+    if (this.list().length>=100) throw new AppError(400,'This prototype supports up to 100 companies.');
     const id=randomUUID(),userId=randomUUID();
     this.db.exec('BEGIN IMMEDIATE');
     try {

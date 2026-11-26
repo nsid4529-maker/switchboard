@@ -36,7 +36,7 @@ export function createSalesforceConnector({credentials={},config={},fetchImpl=fe
    fail(response.status<500 ? 400 : 502,'Salesforce rejected this request. Check the connection and selected fields.');
   }
   const chunks=[];let size=0;
-  try{for await(const chunk of response.body){size+=chunk.length;if(size>6*1024*1024)fail(502,'Salesforce response exceeds the pilot limit. Select fewer fields.');chunks.push(chunk);}return JSON.parse(Buffer.concat(chunks).toString('utf8'));}
+  try{for await(const chunk of response.body){size+=chunk.length;if(size>6*1024*1024)fail(502,'Salesforce response exceeds the prototype limit. Select fewer fields.');chunks.push(chunk);}return JSON.parse(Buffer.concat(chunks).toString('utf8'));}
   catch(error){if(error instanceof AppError)throw error;malformed();}
  }
  async function auth(){

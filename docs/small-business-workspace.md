@@ -28,6 +28,6 @@ A durable Microsoft dispatch receipt prevents a repeated POST after an uncertain
 
 ## Limits and validation
 
-This pilot has one server and a persistent SQLite volume. It does not provide a continuously synchronised calendar mirror, automatic cancellation/rescheduling, job dispatch, invoicing, or two-way Excel editing. Marking a request Done does not cancel its appointment. Stored confirmation describes the last provider readback; later edits outside Switchboard need checking in the calendar.
+This prototype has one server and a persistent SQLite volume. It does not provide a continuously synchronised calendar mirror, automatic cancellation/rescheduling, job dispatch, invoicing, or two-way Excel editing. Marking a request Done does not cancel its appointment. Stored confirmation describes the last provider readback; later edits outside Switchboard need checking in the calendar.
 
 Automated tests cover company isolation, stale writes, immutable verification mobiles, source boundaries, verified-call linking, duplicate delivery, customer history and booking retries. Microsoft provider tests use simulated HTTP responses, including lost write responses, restart recovery, encrypted grants, token rotation, unsafe pagination and revocation. Live Microsoft account consent remains separate from these tests.

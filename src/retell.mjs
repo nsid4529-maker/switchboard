@@ -71,7 +71,7 @@ export class RetellProvider {
       cursor = data.pagination_key;
       cursors.add(cursor);
     }
-    throw failure('Too many phone numbers to list in this pilot.');
+    throw failure('Too many phone numbers to list in this prototype.');
   }
 
   async prepare(profile, { webhookUrl, automaticTestNumber = '', handoffNotes = false } = {}) {
@@ -106,7 +106,7 @@ export class RetellProvider {
         let knowledge = await this.request('POST', '/create-knowledge-base', form);
         if (typeof knowledge?.knowledge_base_id !== 'string') throw failure('Retell did not return a knowledge-base identifier.');
         knowledgeBaseId = knowledge.knowledge_base_id;
-        // shortcut: long indexing jobs need a background queue; this pilot bounds indexing checks to eight polls.
+        // shortcut: long indexing jobs need a background queue; this prototype bounds indexing checks to eight polls.
         for (let attempt = 0; ['in_progress', 'refreshing_in_progress'].includes(knowledge.status) && attempt < 8; attempt++) {
           await sleep(1000);
           knowledge = await this.request('GET', `/get-knowledge-base/${encodeURIComponent(knowledgeBaseId)}`, undefined, 5000);
