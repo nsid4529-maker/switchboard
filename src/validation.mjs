@@ -7,23 +7,25 @@ export class AppError extends Error {
 }
 
 export const editableFields = [
-  'name', 'businessName', 'phoneNumber', 'greeting', 'services', 'serviceArea', 'demoDataset',
+  'emailMode', 'emailProvider', 'emailInformation', 'name', 'businessName', 'phoneNumber', 'greeting', 'services', 'serviceArea', 'demoDataset',
   'businessHours', 'timezone', 'tone', 'language', 'voiceId', 'responseSpeed',
   'customerRecordsEnabled', 'customerCreateEnabled', 'customerReferenceColumn', 'customerPhoneColumn', 'customerFields', 'customerUpdatesEnabled', 'smsEnabled', 'ownerAlertNumber', 'bookingEnabled', 'approvedBookingEnabled', 'bookingProvider', 'bookingCalendarId', 'bookingService', 'bookingDuration', 'bookingStart', 'bookingEnd', 'bookingWeekdays', 'bookingLeadHours', 'bookingHorizonDays',
   'interruptionSensitivity', 'instructions', 'escalationPhone', 'warmTransfer', 'workflow', 'workflowGoal', 'intakeFields', 'knowledgeText', 'knowledgeUrls',
   ...Object.keys(escalationDefaults),
 ];
 
+export const emailDefaults = {emailMode:'disabled', emailProvider:'google', emailInformation:''};
+
 export const bookingDefaults = { bookingProvider:'google', bookingEnabled: false, approvedBookingEnabled: false, bookingCalendarId: '', bookingService: 'Consultation', bookingDuration: 30, bookingStart: '09:00', bookingEnd: '17:00', bookingWeekdays: '1,2,3,4,5', bookingLeadHours: 24, bookingHorizonDays: 30 };
 
 export const customerDefaults = {customerRecordsEnabled:false, customerCreateEnabled:false, customerReferenceColumn:'', customerPhoneColumn:'', customerFields:[]};
 
-export const workflowDefaults = { ...customerDefaults, customerUpdatesEnabled: false, demoDataset: '', workflowGoal: '', intakeFields: [], smsEnabled: false, ownerAlertNumber: '', warmTransfer: true, ...escalationDefaults };
+export const workflowDefaults = { ...emailDefaults, ...customerDefaults, customerUpdatesEnabled: false, demoDataset: '', workflowGoal: '', intakeFields: [], smsEnabled: false, ownerAlertNumber: '', warmTransfer: true, ...escalationDefaults };
 
-const limits = { customerReferenceColumn:80, customerPhoneColumn:80, workflowGoal: 1000, bookingCalendarId: 256, bookingService: 120, name: 80, businessName: 120, greeting: 500, services: 2000,
+const limits = { emailInformation:8000, customerReferenceColumn:80, customerPhoneColumn:80, workflowGoal: 1000, bookingCalendarId: 256, bookingService: 120, name: 80, businessName: 120, greeting: 500, services: 2000,
   serviceArea: 800, businessHours: 800, timezone: 80, voiceId: 120, instructions: 4000,
   phoneNumber: 16, escalationPhone: 16, ownerAlertNumber: 16, knowledgeText: 16000, knowledgeUrls: 10000 };
-const choices = { bookingProvider:['google','microsoft'], tone: ['warm', 'professional', 'concise'], language: ['en-GB', 'en-US'],
+const choices = { emailMode:['disabled','simulated','live'], emailProvider:['google','microsoft'], bookingProvider:['google','microsoft'], tone: ['warm', 'professional', 'concise'], language: ['en-GB', 'en-US'],
   demoDataset: ['', 'hvac'],
   ...Object.fromEntries(Object.values(escalationFields).map(field => [field, escalationActions])),
   workflow: ['receptionist', 'custom_workflow', 'removals_enquiry', 'service_enquiry', 'installation_quote', 'callback'] };

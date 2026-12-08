@@ -7,7 +7,7 @@ const fail = (message, status = 400) => { throw new AppError(status, message); }
 const object = value => value && typeof value === 'object' && !Array.isArray(value);
 const clean = (value, max = 1000) => typeof value === 'string' && value.trim().length <= max && !/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(value);
 const reference = value => clean(value, 100) && /^[\p{L}\p{N} _./-]+$/u.test(value.trim());
-const pending = () => ({status:'pending', message:'If this request is eligible, an approval link will go to the registered mobile. Open it only if you requested access on this call. If no message arrives, ask the team for help.'});
+const pending = () => ({status:'pending', message:'Access is not verified. This does not confirm SMS delivery or that an account matched. If a link arrived, open it privately and explicitly approve this call. If it has not arrived, offer human follow-up or general questions; do not keep the caller waiting or promise a resend.'});
 
 // Strict flat records: nested documents belong in approved knowledge, not customer fields.
 export function parseCustomerImport(format, data, {maxBytes=180000} = {}) {
@@ -153,8 +153,12 @@ export class CustomerRecords {
       // Claim before I/O. An uncertain send is never retried automatically; the secret is never persisted or returned to the model.
       try {
         const receipt = await this.sender.send(phone,`${profile.businessName.slice(0,80)}: You requested customer access on a phone call. Approve only if you are on that call: ${this.baseUrl}/verify#${token}\nExpires in 5 minutes. Do not share or read this link aloud. Ignore if you did not request it.`);
-        if (receipt.status === 'failed') this.db.prepare("UPDATE customer_access SET token_hash=NULL,status='failed' WHERE call_id=?").run(call.call_id);
-      } catch { /* A possibly delivered link can still be used until expiry. No automatic resend. */ }
+        if (receipt.status === 'failed') this.db.prepare("UPDATE customer_access SET token_hash=NULL,status='failed',value=json_set(value,'$.smsStatus','failed') WHERE call_id=?").run(call.call_id);
+      } catch(error) {
+        if(error.definite) this.db.prepare("UPDATE customer_access SET token_hash=NULL,status='failed',value=json_set(value,'$.smsStatus','failed') WHERE call_id=?").run(call.call_id);
+        // A possibly delivered link can still be used until expiry; record uncertainty without resending.
+        else this.db.prepare("UPDATE customer_access SET value=json_set(value,'$.smsStatus','unknown') WHERE call_id=?").run(call.call_id);
+      }
     }
     return pending();
   }
@@ -167,7 +171,7 @@ export class CustomerRecords {
     const value = JSON.parse(row.value);
     if (value.mode === 'existing' && hash(this.record(row.line_id,row.reference)?.phone || '') !== value.contactHash) fail('The registered contact changed. Ask the team for help.',403);
     if (!confirmed) return {businessName:profile.businessName, action:value.mode === 'new' ? 'Create your customer record' : 'Access your customer record', permissions:profile.customerFields.filter(f => f.readable || f.writable).map(f => `${f.label}: ${f.writable ? 'read and save agreed changes' : 'read'}`), booking:!!profile.bookingEnabled};
-    const result = this.db.prepare("UPDATE customer_access SET status='verified',token_hash=NULL,expires=? WHERE call_id=? AND status='pending' AND expires>?").run(this.now()+600000,row.call_id,this.now());
+    const result = this.db.prepare("UPDATE customer_access SET status='verified',token_hash=NULL,value=json_remove(value,'$.smsStatus'),expires=? WHERE call_id=? AND status='pending' AND expires>?").run(this.now()+600000,row.call_id,this.now());
     if (!result.changes) fail('This approval link was already used.',409);
     this.audit(row.line_id,row.reference,null,{kind:'contact_verified',callId:row.call_id,method:'sms_link', expiresAt:new Date(this.now()+600000).toISOString()});
     return {status:'verified',message:'Access approved for this call. Return to the phone conversation.'};
@@ -181,7 +185,8 @@ export class CustomerRecords {
   }
   read(call) {
     const profile = this.context(call), access = this.access(call,profile);
-    if (!access || access.status !== 'verified' || access.expires <= this.now()) return pending();
+    if (!access) return {status:'not_requested',message:'No verification request has been made on this call, so no verification text has been sent. With the customer reference and explicit SMS permission, call request_customer_access now. Otherwise ask for the missing reference or permission. Do not say a text is on its way.'};
+    if (access.status !== 'verified' || access.expires <= this.now()) return pending();
     const state = this.verified(call);
     return {status:'verified',customerKey:state.record?.customer_key || null,customerReference:access.reference,version:state.record?.version || 0,fields:Object.fromEntries(profile.customerFields.filter(f=>f.readable).map(f=>[f.key,state.record?.value.fields[f.key] || ''])), fieldLabels:Object.fromEntries(profile.customerFields.filter(f=>f.readable).map(f=>[f.key,f.label])), writableFields:profile.customerFields.filter(f=>f.writable).map(f=>f.key), needsCreation:!state.record, appointments:state.record ? this.appointments(profile.id,access.reference) : [], appointmentStatusNotice:'Latest 20 stored appointment outcomes, ordered by start time. A confirmed status records the last checked calendar result, not current availability; later changes or cancellations are not synchronised here. Pending or needsReview results are not confirmed. Ask the team to check before replacing, cancelling or booking again.'};
   }

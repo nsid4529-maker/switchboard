@@ -7,7 +7,7 @@ const fixture=createWorkflowFixture({localBrowser:true});
 await fixture.onboard();
 const call=fixture.call('browser-demo-call'),steps=[];
 const read=()=>fixture.tool('customers/read','read_customer_record',{},call);
-const pending=await read();assert.equal(pending.body.status,'pending');steps.push({step:'Unverified caller',result:'Customer details withheld'});
+const pending=await read();assert.equal(pending.body.status,'not_requested');steps.push({step:'Unverified caller',result:'Customer details withheld'});
 await fixture.verify(call);steps.push({step:'Private SMS approval',result:'Approved only through the captured private link; no live SMS sent'});
 const before=(await read()).body;
 const changes={version:before.version,writeVersion:before.writeVersion,confirmed:true,changes:{preference:'Please call after 4 pm'}};

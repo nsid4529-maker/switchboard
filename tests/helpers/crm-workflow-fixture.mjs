@@ -33,7 +33,7 @@ export function createZohoTransport(){
 
 // Actual application request handler, genuine account cookies and signed provider requests.
 // Only external services are substituted. No production authentication bypass is installed.
-export function createWorkflowFixture({localBrowser=false}={}){
+export function createWorkflowFixture({localBrowser=false,workspace=false}={}){
  const store=new Store(':memory:',{seed:false}),transport=createZohoTransport(),messages=[],events=new Map();
  const signatureProvider=new RetellProvider({apiKey:providerKey});
  const unavailable=()=>{throw new AppError(503,'This isolated demonstration cannot contact a live provider.');};
@@ -50,13 +50,17 @@ export function createWorkflowFixture({localBrowser=false}={}){
   await handler(req,res);return result;
  }
  async function checked(path,method,data,options){const result=await request(path,method,data,options);assert.ok(result.status>=200&&result.status<300,`${method||'GET'} ${path}: ${JSON.stringify(result)}`);return result;}
- const fixture={app,store,transport,messages,events,calendar,request,checked,get cookie(){return cookie;},get line(){return store.line(line.id);},get company(){return company;},get base(){return '/api/lines/'+line.id;},call(id='northstar-demo-call'){return {call_id:id,agent_id:'northstar-fixture-agent',call_type:'phone_call',direction:'inbound',call_status:'ongoing',from_number:'+447700900001'};},async close(){await app.sms.stop();store.close();}};
+ const fixture={app,store,transport,messages,events,calendar,request,checked,get cookie(){return cookie;},get line(){return store.line(line.id);},get company(){return company;},get base(){return '/api/lines/'+line.id;},call(id='northstar-demo-call'){return {call_id:id,agent_id:'northstar-fixture-agent',call_type:'phone_call',direction:'inbound',call_status:'ongoing',from_number:'+447700900001'};},async close(){await app.email.stop();await app.sms.stop();store.close();}};
  fixture.tool=async(path,name,args={},call=fixture.call(),valid=true)=>{
   const input={name,args,call},stamp=Date.now(),signature=`v=${stamp},d=${createHmac('sha256',providerKey).update(JSON.stringify(input)+stamp).digest('hex')}`;
   return request('/api/tools/'+path,'POST',input,{cookie:'',headers:{'x-retell-signature':valid?signature:'invalid'}});
  };
+ fixture.webhook=async event=>{
+  const stamp=Date.now(),signature=`v=${stamp},d=${createHmac('sha256',providerKey).update(JSON.stringify(event)+stamp).digest('hex')}`;
+  return request('/api/webhooks/retell','POST',event,{cookie:'',headers:{'x-retell-signature':signature}});
+ };
  fixture.verify=async(call=fixture.call())=>{
-  const access=await fixture.tool('customers/access','request_customer_access',{mode:'existing',customerReference:transport.state.record.id,confirmed:true},call);assert.equal(access.status,200,JSON.stringify(access));
+  const access=await fixture.tool('customers/access','request_customer_access',{mode:'existing',customerReference:fixture.customer?.reference || transport.state.record.id,confirmed:true},call);assert.equal(access.status,200,JSON.stringify(access));
   const token=messages.at(-1).body.match(/\/verify#([a-f0-9]{64})/)[1];
   const approval=await checked('/api/identity/approval','POST',{token,confirmed:true},{cookie:''});assert.equal(approval.body.status,'verified');return call;
  };
@@ -65,6 +69,13 @@ export function createWorkflowFixture({localBrowser=false}={}){
   const created=await checked('/api/companies','POST',{companyName:'Northstar HVAC Demo',email:demoLogin.email});({company,line}=created.body);
   const token=new URL(created.body.inviteUrl).hash.slice(1),accepted=await checked('/api/accounts/accept','POST',{token,password:demoLogin.password});cookie=accepted.headers['set-cookie'].split(';')[0];
   const runtime=app.calendarFor(company.id);runtime.googleConnection={...calendarConnection};runtime.calendar=calendar;runtime.booking.calendar=calendar;runtime.approvedJobs.calendar=calendar;
+  if(workspace){
+   await checked(fixture.base+'/workspace/setup','POST',{revision:fixture.line.revision});
+   await checked(fixture.base,'PUT',{revision:fixture.line.revision,customerRecordsEnabled:true,customerFields:fixture.line.customerFields.map(field=>({...field,writable:field.key==='preference'})),bookingEnabled:true,bookingCalendarId:'northstar-demo-calendar',bookingService:'HVAC telephone assessment',bookingDuration:30,bookingWeekdays:'1,2,3,4,5,6,7',bookingLeadHours:0,emailMode:'simulated'});
+   fixture.customer=(await checked(fixture.base+'/workspace/customers','POST',{version:0,phone:'+447700900001',fields:{name:'Alex Demo',email:'alex@example.test',address:'1 Fictional Lane',preference:'Phone',service_request:'Boiler service enquiry',access_notes:'Ring the bell'}})).body.customer;
+   const profile=fixture.line;store.setPrepared(profile.id,{agentId:'northstar-fixture-agent',revision:profile.revision,version:0});
+   return fixture;
+  }
   await checked(fixture.base+'/connection','POST',{revision:fixture.line.revision,kind:'zoho',label:'Northstar fictional Zoho',credentials:{clientId:'fictional-id',clientSecret:'fictional-secret',refreshToken:'fictional-refresh'},config:{region:'eu',fields:['First_Name','Last_Name','Mobile','Description','Private_Note']}});
   const customerFields=[{key:'first_name',source:'First_Name',label:'First name',readable:true,writable:false},{key:'last_name',source:'Last_Name',label:'Last name',readable:true,writable:false},{key:'preference',source:'Description',label:'Contact preference',readable:true,writable:false},{key:'private',source:'Private_Note',label:'Team note',readable:false,writable:false}];
   await checked(fixture.base,'PUT',{revision:fixture.line.revision,customerRecordsEnabled:true,customerReferenceColumn:'Source record ID',customerPhoneColumn:'Mobile',customerFields,bookingEnabled:true,bookingCalendarId:'northstar-demo-calendar',bookingService:'HVAC assessment call',bookingWeekdays:'1,2,3,4,5,6,7',bookingLeadHours:0});

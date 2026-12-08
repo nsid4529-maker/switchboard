@@ -69,7 +69,7 @@ test('verified council access exposes only its single fictional service and save
  const preview=service.import(line.id,input);service.import(line.id,{...input,confirmed:true,digest:preview.digest});
  store.setPrepared(line.id,{agentId:'council-fixture-agent',revision:line.revision,version:0});
  const call={call_id:'council-call',agent_id:'council-fixture-agent',call_type:'phone_call',direction:'inbound',call_status:'ongoing',from_number:'+447700900000'};
- assert.equal(service.read(call).status,'pending');
+ assert.equal(service.read(call).status,'not_requested');
  await service.requestAccess(call,{mode:'existing',customerReference:'COUNCIL-DEMO-0001',confirmed:true});
  assert.equal(messages.length,1);service.approval(messages[0].body.match(/\/verify#([a-f0-9]{64})/)[1],true);
  const result=service.read(call);assert.equal(result.fields.service,'Council tax');assert.equal(result.fields.internal_routing,undefined);

@@ -12,7 +12,7 @@ test('company onboarding to verified Zoho update and linked appointment through 
  assert.equal((await f.request('/api/calendar/connect','POST',{})).status,503,'Local demonstration cannot start real Google OAuth');
  assert.equal((await f.request(f.base+'/connection','GET',undefined,{cookie:''})).status,401);
  assert.equal((await f.tool('customers/read','read_customer_record',{},call,false)).status,401);
- const pending=await read(f,call);assert.equal(pending.body.status,'pending');assert.equal(pending.body.fields,undefined);
+ const pending=await read(f,call);assert.equal(pending.body.status,'not_requested');assert.equal(pending.body.fields,undefined);
  assert.equal((await save(f,{confirmed:true,version:1,changes:{preference:'Evenings'}},call)).status,403);assert.equal(f.transport.state.writes,0);
  const requested=await f.tool('customers/access','request_customer_access',{mode:'existing',customerReference:f.transport.state.record.id,confirmed:true},call);assert.equal(requested.status,200);
  assert.equal(f.messages.length,1);assert.equal(f.messages[0].to,'+447700900001');

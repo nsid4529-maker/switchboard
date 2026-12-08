@@ -1,3 +1,6 @@
+import { createEmailControls } from './email.js';
+import { createPrivacy } from './privacy.js';
+import { createControls } from './controls.js';
 import { createWorkspace } from './workspace.js';
 const $ = (selector) => document.querySelector(selector);
 const form = $('#agent-form');
@@ -132,7 +135,7 @@ function renderState() {
   $('#preview-prompt').disabled = busy || !current;
   $('#activate').disabled = !status.configured || !status.webhookReady || !current?.phoneNumber || dirty || locked || current.live?.revision === current.revision;
   $('#activate').textContent = current?.live?.revision === current?.revision && current?.live ? 'This revision is live' : 'Activate saved draft';
-  $('#activate-description').textContent = current?.live ? `Revision ${current.live.revision} is live on ${current.live.phoneNumber}.` : 'Connect an owned phone number.';
+  $('#activate-description').textContent = current?.live ? `Revision ${current.live.revision} is published on ${current.live.phoneNumber}. Check Routing & alerts for pause status.` : 'Connect an owned phone number.';
   $('#activate-help').textContent = dirty ? 'Save your changes before testing or activating.' : !status.configured ? 'Connect Retell to activate a phone number.' : !status.webhookReady ? 'Configure a public webhook before activating.' : !current?.phoneNumber ? 'Select a phone number and save the draft first.' : 'Only this line changes when you activate.';
   const previous = current?.previousLive;
   const restorable = previous && Number.isInteger(previous.version) && previous.phoneNumber === current?.live?.phoneNumber && current?.phoneNumber === current?.live?.phoneNumber;
@@ -261,7 +264,7 @@ $('#removals-template').addEventListener('click', () => {
   dirty = true; renderState();
 });
 function confirmDiscard() {
-  return (!workspaceDirty || window.confirm('Discard unsaved workspace changes?')) && (!onboardingDirty || window.confirm('Discard unsaved business details?')) && (!dirty || window.confirm('Discard the unsaved changes to this line?')) && (!brainDirty || window.confirm('Discard the unsaved client note?'));
+  return emailControls.confirmDiscard() && controls.confirmDiscard() && (!workspaceDirty || window.confirm('Discard unsaved workspace changes?')) && (!onboardingDirty || window.confirm('Discard unsaved business details?')) && (!dirty || window.confirm('Discard the unsaved changes to this line?')) && (!brainDirty || window.confirm('Discard the unsaved client note?'));
 }
 async function selectLine(id) {
   if (id === currentId || busy || callActive || !confirmDiscard()) return;
@@ -278,9 +281,15 @@ async function selectLine(id) {
   fillOnboarding();
   workspaceDirty=false;
   if(!$('#workspace-view').hidden)await customerWorkspace.load();
+  if(!$('#controls-view').hidden)await controls.load(false);
+  if(!$('#privacy-view').hidden)await privacyControls.load();
+  if(!$('#email-view').hidden)await emailControls.load();
 }
 function showView(view) {
   if (busy || callActive) return;
+  if(status.enrollmentRequired && view!=='security'){notify('Set up your authenticator before accessing company data.',true);return;}
+  if(!$('#email-view').hidden && view!=='email' && !emailControls.confirmDiscard())return;
+  if(!$('#controls-view').hidden && view!=='controls' && !controls.confirmDiscard())return;
   if (!$('#workspace-view').hidden && view !== 'workspace' && workspaceDirty) { if (!window.confirm('Discard unsaved workspace changes?')) return; workspaceDirty=false; }
   if (view === 'companies' && status.role !== 'admin') return;
   if (!$('#onboarding-view').hidden && view!=='onboarding' && onboardingDirty) {
@@ -289,14 +298,17 @@ function showView(view) {
   }
   if ($('#brain-entry-dialog').open && !closeBrainEditor()) return;
   jobDetailRequest++;
-  for (const name of ['studio', 'brain', 'jobs', 'inbox', 'connection', 'onboarding', 'companies', 'security', 'workspace']) {
+  for (const name of ['studio', 'brain', 'jobs', 'inbox', 'connection', 'onboarding', 'companies', 'security', 'workspace', 'controls', 'privacy', 'email']) {
     $(`#${name}-view`).hidden = name !== view;
     $(`#${name}-nav`).classList.toggle('active', name === view);
     if (name === view) $(`#${name}-nav`).setAttribute('aria-current', 'page');
     else $(`#${name}-nav`).removeAttribute('aria-current');
   }
-  $('#breadcrumb-current').textContent = { workspace:'Customers & requests', security:'Account security', onboarding:'Getting started', companies:'Companies', studio: 'Agent studio', brain: 'Client brain', jobs: 'Enquiries', inbox: 'Call inbox', connection: 'Connection' }[view];
+  $('#breadcrumb-current').textContent = { email:'Requested emails', privacy:'Data privacy', controls:'Routing & alerts', workspace:'Customers & requests', security:'Account security', onboarding:'Getting started', companies:'Companies', studio: 'Agent studio', brain: 'Client brain', jobs: 'Enquiries', inbox: 'Call inbox', connection: 'Connection' }[view];
   if(view==='workspace') customerWorkspace.load();
+  if(view==='email') emailControls.load().catch(error=>notify(error.message,true));
+  if(view==='controls') controls.load();
+  if(view==='privacy') privacyControls.load();
   if (view === 'brain') { $('#brain-customer-slot').append($('#customer-panel')); $('#customer-search').hidden=false; loadBrain(); loadDemo(); loadCustomers(); }
   if (view === 'connection') loadDataConnection();
   if (view === 'inbox') loadCalls();
@@ -1026,6 +1038,7 @@ async function loadWorkspace() {
     renderState();
     if (!status.authenticated) { showLogin(); return; }
     showWorkspace();
+    if(status.enrollmentRequired){setBusy(false);showView('security');notify('Authenticator setup is required before company data is available.');return;}
     const result = await api('/api/lines');
     lines = result.lines;
     const requestedLine=new URL(window.location.href).searchParams.get('lineId');
@@ -1039,6 +1052,14 @@ async function loadWorkspace() {
     await Promise.all([loadCalls(), loadJobs(), ...($('#brain-view').hidden ? [] : [loadBrain(), loadDemo(), loadCustomers()])]);
     if (!previousId && status.role==='company') showView('onboarding');
     const locationUrl = new URL(window.location.href);
+    const emailResult = locationUrl.searchParams.get('email');
+    if (emailResult === 'connected' || emailResult === 'error') {
+      showView('email');
+      if (emailResult === 'error') notify('Mailbox connection did not complete. Check Requested emails for details.', true);
+      else notify('Sending mailbox connected. Save the email settings, then prepare and activate the revised agent.');
+      locationUrl.searchParams.delete('email');
+      window.history.replaceState(null, '', locationUrl.pathname + locationUrl.search + locationUrl.hash);
+    }
     const calendarResult = locationUrl.searchParams.get('calendar');
     if (calendarResult === 'connected' || calendarResult === 'error') {
       showView('connection');
@@ -1254,9 +1275,12 @@ $('#logout').addEventListener('click', async () => {
   } catch (error) { notify(error.message, true); }
 });
 window.addEventListener('beforeunload', (event) => {
-  if (workspaceDirty || onboardingDirty || dirty || callActive || jobDirty || jobSaving || approvalDirty || approvalSaving || brainDirty || brainSaving) { event.preventDefault(); event.returnValue = ''; }
+  if (emailControls.isDirty() || workspaceDirty || onboardingDirty || dirty || callActive || jobDirty || jobSaving || approvalDirty || approvalSaving || brainDirty || brainSaving) { event.preventDefault(); event.returnValue = ''; }
 });
 window.addEventListener('pagehide', () => { clearSourceCredentials(); voiceModule?.stopVoiceCall(); });
+const privacyControls=createPrivacy({api,line,setBusy,notify});
+const emailControls=createEmailControls({api,line,replaceLine,setBusy,notify});
+const controls=createControls({api,line,setBusy,notify});
 const customerWorkspace=createWorkspace({api,line,replaceLine,refreshLine:fillForm,loadImport:async()=>{await loadDataConnection();await loadCustomers();},setBusy,setDirty:value=>{workspaceDirty=value;}});
 loadWorkspace();
 
@@ -1355,6 +1379,9 @@ $('#customer-import').addEventListener('click',()=>customerAction(async()=>{
   if(result.line)replaceLine(result.line);
   await Promise.all([loadCustomers(),loadDataConnection()]);$('#customer-mapping-details').open=false;
   if(!$('#workspace-view').hidden)await customerWorkspace.load();
+  if(!$('#controls-view').hidden)await controls.load(false);
+  if(!$('#privacy-view').hidden)await privacyControls.load();
+  if(!$('#email-view').hidden)await emailControls.load();
   $('#customer-status').textContent=`Imported ${result.count} records. Existing records were not overwritten.`;
 }));
 $('#customer-search').addEventListener('submit',event=>{
@@ -1560,7 +1587,7 @@ async function loadSecurity() {
   $('#security-error').textContent='';
   try {
     const state=await api('/api/account/security');
-    $('#security-status').textContent=state.enabled ? `Authenticator enabled. ${state.recoveryCodesRemaining} recovery codes remain.` : state.configured ? 'Authenticator is not enabled yet. Your current sign-in still works until you complete setup.' : 'Your operator needs to configure secure authenticator storage before setup is available.';
+    $('#security-status').textContent=state.enabled ? `Authenticator enabled. ${state.recoveryCodesRemaining} recovery codes remain.` : state.configured ? (status.enrollmentRequired ? 'Set up Microsoft Authenticator to unlock company data. Your password alone is not enough for this workspace.' : 'Authenticator is not enabled yet. Your current sign-in still works until you complete setup.') : 'Your operator needs to configure secure authenticator storage before setup is available.';
     $('#security-setup').hidden=state.enabled || !state.configured;
     if(state.enabled) {$('#security-confirm').hidden=true;$('#security-key').value='';}
   } catch(error) {$('#security-error').textContent=error.message;}
@@ -1585,4 +1612,4 @@ $('#security-confirm').addEventListener('submit',async event=>{
   } catch(error) {$('#security-error').textContent=error.message;}
   finally {form.elements.code.value='';button.disabled=false;}
 });
-$('#security-saved').addEventListener('click',()=>{$('#security-codes').value='';$('#security-recovery').hidden=true;});
+$('#security-saved').addEventListener('click',async()=>{$('#security-codes').value='';$('#security-recovery').hidden=true;await loadWorkspace();});

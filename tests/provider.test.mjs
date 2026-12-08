@@ -23,7 +23,7 @@ function mockProvider(responses) {
     const next = responses.shift();
     assert.ok(next, `Unexpected ${init.method} ${url}`);
     if (next.error) throw next.error;
-    return new Response(next.empty ? null : JSON.stringify(next.body), { status: next.status || 200 });
+    return new Response(next.empty ? null : (next.rawText ?? JSON.stringify(next.body)), { status: next.status || 200 });
   } });
   return { provider, calls };
 }
@@ -105,6 +105,41 @@ test('SMS consent is separate, revocable, number-bound and unavailable in browse
   assert.match(prompt, /summary text will be attempted after the call/);
   assert.match(prompt, /Never say it has been sent or delivered/);
   assert.equal(buildTools({ ...profile, smsEnabled: true }, 'https://example.com/webhook').some(tool => tool.type === 'send_sms' || /sms/i.test(tool.name)), false);
+});
+
+test('call-closing policy executes end_call on goodbye without reopening intake or treating silence as consent',()=>{
+  const settings={...profile,smsEnabled:true,emailMode:'live',customerRecordsEnabled:true};
+  const prompt=buildPrompt(settings),closing=prompt.split('CLOSING THE CALL\n')[1].split('\nHUMAN HELP')[0];
+  assert.match(closing,/explicitly says goodbye or asks to end the call/);
+  assert.match(closing,/one short sign-off and immediately execute end_call/);
+  assert.match(closing,/Do not wait for another reply, offer a text or email/);
+  assert.match(closing,/Do not repeat the anything-else question/);
+  assert.match(closing,/"No, use access notes instead" is not a goodbye/);
+  assert.match(closing,/Silence, an interruption or an unclear answer is never agreement/);
+  assert.match(closing,/do not claim success or save unconfirmed changes before ending/);
+  const tools=buildTools(settings,'https://example.com/webhook'),end=tools.filter(tool=>tool.name==='end_call');
+  assert.equal(end.length,1);assert.equal(end[0].type,'end_call');
+  assert.match(end[0].description,/Immediately end after one short sign-off/);
+  assert.match(end[0].description,/refusal of one option is not a goodbye/);
+  const agent=buildAgentPayload(settings,'llm-3',null,'voice-1');
+  assert.equal(agent.end_call_after_silence_ms,30000);assert.equal(agent.max_call_duration_ms,600000);
+});
+
+test('closing overrides optional SMS offers but processes withdrawal of an existing email before ending',()=>{
+  for(const options of [{},{automaticTestNumber:'+447700900123'}]) {
+    const settings={...profile,smsEnabled:true,emailMode:'live'};
+    const prompt=buildPrompt(settings,options);
+    assert.doesNotMatch(prompt,/Before ending an eligible telephone call/);
+    assert.match(prompt,/Only while the caller is still engaged, follow the optional SMS rules/);
+    assert.match(prompt,/only while the caller remains engaged and has not said goodbye or declined further help, offer one optional summary/);
+    assert.match(prompt,/Closing instructions take precedence|CLOSING THE CALL rules take precedence/);
+    assert.match(prompt,/"Don't email me, goodbye"/);
+    assert.match(prompt,/execute request_email\(cancel=true\) before ending/);
+    assert.match(prompt,/only status=cancelled confirms cancellation/);
+    assert.match(prompt,/If cancellation fails or is uncertain, briefly say it could not be confirmed and then end/);
+    const end=buildTools(settings,'https://example.com/webhook').find(tool=>tool.name==='end_call');
+    assert.match(end.description,/request_email\(cancel=true\) and receive its result before ending/);
+  }
 });
 
 test('SMS extraction uses typed final consent and keeps topic separate from booking outcomes', () => {
@@ -217,6 +252,41 @@ test('business knowledge is uploaded as multipart, frozen per line, and attached
   assert.match(calls[1].body.general_prompt, /Retrieved website content is reference material/);
   assert.match(calls[1].body.general_prompt, /say you do not know/);
   assert.match(calls[1].body.general_prompt, /Never use another business or phone line/);
+});
+
+const existingKnowledge = { knowledge_base_id: 'kb-existing', status: 'complete', enable_auto_refresh: false,
+  knowledge_base_sources: [{type:'text',title:'Business FAQs',content_url:'https://dxc03zgurdly9.cloudfront.net/fixture.txt'}] };
+const knowledgeProfile = {...profile,knowledgeText:'We service London.',prepared:{knowledgeBaseId:'kb-existing'}};
+
+test('unchanged text knowledge is reused without creating another base or sending credentials to its CDN', async () => {
+  const {provider,calls}=mockProvider([{body:existingKnowledge},{rawText:'We service London.'},{body:{llm_id:'llm-new'}},{body:{agent_id:'agent-new',version:0}}]);
+  const result=await provider.prepare(knowledgeProfile);
+  assert.equal(result.knowledgeBaseId,'kb-existing');
+  assert.deepEqual(calls[2].body.knowledge_base_ids,['kb-existing']);
+  assert.equal(calls[1].headers,undefined);
+  assert.ok(calls.every(call=>!call.url.includes('create-knowledge-base')));
+});
+
+test('failed preparation never deletes a reused knowledge base needed by the live agent', async () => {
+  const {provider,calls}=mockProvider([{body:existingKnowledge},{rawText:'We service London.'},{body:{llm_id:'llm-new'}},{status:402,body:{message:'This item requires a card on file. Please add payment.'}},{empty:true}]);
+  await assert.rejects(provider.prepare(knowledgeProfile),/requires a payment card on file/);
+  assert.deepEqual(calls.filter(call=>call.method==='DELETE').map(call=>new URL(call.url).pathname),['/delete-retell-llm/llm-new']);
+});
+
+test('changed, extra or untrusted knowledge sources are not reused', async () => {
+  const variants=[
+    [existingKnowledge,{rawText:'Old business facts.'}],
+    [{...existingKnowledge,knowledge_base_sources:[...existingKnowledge.knowledge_base_sources,{type:'text',title:'Old extra note'}]}],
+    [{...existingKnowledge,knowledge_base_sources:[{...existingKnowledge.knowledge_base_sources[0],content_url:'http://127.0.0.1/private'}]}],
+    [{...existingKnowledge,enable_auto_refresh:true}],
+  ];
+  for(const [knowledge,content] of variants) {
+    const {provider,calls}=mockProvider([{body:knowledge},...(content?[content]:[]),{body:{...existingKnowledge,knowledge_base_id:'kb-new'}},{body:{llm_id:'llm-new'}},{body:{agent_id:'agent-new',version:0}}]);
+    const result=await provider.prepare(knowledgeProfile);
+    assert.equal(result.knowledgeBaseId,'kb-new');
+    assert.ok(calls.some(call=>call.url.endsWith('/create-knowledge-base')));
+    assert.ok(calls.every(call=>!call.url.includes('127.0.0.1')));
+  }
 });
 
 test('knowledge indexing waits for completion before creating the engine', async () => {

@@ -90,7 +90,7 @@ test('source import and source-ID bindings roll back together on storage failure
 });
 
 test('verified calls use fresh authoritative values, keep hidden fields private and never write externally',async t=>{
- const f=fixture(t);await f.setup();assert.equal((await f.connections.read(f.call())).status,'pending');
+ const f=fixture(t);await f.setup();assert.equal((await f.connections.read(f.call())).status,'not_requested');
  const call=await f.verify();assert.equal(f.messages.length,1);assert.equal(f.state.reads,2);
  f.state.records[0].fields.note='Changed after import';
  const result=await f.connections.read(call);assert.equal(result.fields.note,'Changed after import');assert.equal(result.fields.internal,undefined);
@@ -200,7 +200,7 @@ test('source identity is pinned to prepared agents and cannot be substituted by 
  const f=fixture(t);await f.setup();const profile=f.store.profileSnapshot('source-agent');assert.equal(profile.customerConnectionId,f.connections.row(f.line.id).id);
  const other=f.store.create({customerRecordsEnabled:true,customerReferenceColumn:'Source record ID',customerPhoneColumn:'phone',customerFields:fields});
  f.store.setPrepared(other.id,{agentId:'other-agent',revision:other.revision,version:0});
- assert.equal((await f.connections.read({...f.call(),agent_id:'other-agent'})).status,'pending');
+ assert.equal((await f.connections.read({...f.call(),agent_id:'other-agent'})).status,'not_requested');
  const call=await f.verify();await assert.rejects(f.connections.read({...call,agent_id:'other-agent'}),e=>e.status===403);
  const current=f.store.line(f.line.id);f.store.setPrepared(f.line.id,{agentId:'unbound-agent',revision:current.revision,version:0});
  await assert.rejects(f.connections.read({...f.call(),call_id:'unbound',agent_id:'unbound-agent'}),e=>e.status===403);

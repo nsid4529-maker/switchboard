@@ -102,7 +102,7 @@ See [workspace setup](docs/small-business-workspace.md), [customer connections](
 
 ## Limits and next work
 
-This release does not establish production readiness, regulatory compliance, independent security certification, high availability or performance for hundreds of concurrent calls. Local records are not protected by whole-database encryption. Backups, retention, provider-resource cleanup, stronger identity for sensitive operations and operational monitoring need a deployment-specific design. Payment processing, general ERP automation and universal CRM write-back are not implemented.
+This release does not establish production readiness, regulatory compliance, independent security certification, high availability or performance for hundreds of concurrent calls. Local records are not protected by whole-database encryption. Encrypted backup/restore tools, manual retention/deletion previews and optional mandatory MFA are implemented and tested with fictional data; production scheduling, provider-copy deletion, deployment encryption and recovery still need configuration and acceptance testing. Stronger identity for sensitive operations and independent monitoring remain deployment-specific. Payment processing, general ERP automation and universal CRM write-back are not implemented.
 
 The next useful step is a measured pilot: complete a real verified caller workflow against an authorised test CRM, exercise calendar changes and failures, and measure completion rate and human handoffs.
 
@@ -111,3 +111,32 @@ The next useful step is a measured pilot: complete a real verified caller workfl
 [Provenance notes](docs/references.md) distinguish code dependencies from ideas reviewed. Ponytail guided development choices; it is not a runtime service. Oban influenced job/outbox thinking, but this Node project does not embed the Elixir Oban library. No research speech models from the referenced repositories are bundled.
 
 All included example companies and customers are fictional and synthetic. The public snapshot excludes live credentials, databases, call logs and private operational exports. Dependencies retain their own licences. The code is released under the [MIT licence](LICENSE).
+
+## Routing, alerts and callback queue
+
+Caller-requested summaries, confirmed appointment details and approved public information can use a separate company Gmail/Google Workspace or Outlook/Microsoft 365 sending connection. Sending is off by default; simulated previews and provider/HTTP tests are available. See [requested email setup and limits](docs/requested-emails.md). A Codex Gmail connection does not connect the application's sender.
+
+Open **Routing & alerts** to save an existing-number forwarding plan, check the provider, and explicitly pause/resume new AI calls to a tested direct fallback. Carrier forwarding is set up with the business phone provider; saving the plan does not configure it. Uncertain changes block further routing mutations until checked.
+
+The same screen lists observed calendar, customer-system, SMS, routing and call failures with acknowledgement/resolution controls. These are in-app observations, not an independent uptime monitor or email alert service. **Customers & requests** adds callback ownership labels, due times, outcomes and an overdue summary.
+
+Run `node scripts/operations-demo.mjs` and open `http://localhost:4345` for an isolated, fictional HVAC walkthrough. Its phone and calendar providers are in memory: pause/resume, alert resolution and callback edits never affect a real customer. Data resets when the script restarts.
+
+Details: [routing](docs/routing.md), [failure alerts](docs/failure-alerts.md), [callback tracking](docs/callback-tracking.md). Live acceptance still requires a controlled incoming call, fallback test and resume test against the real provider.
+
+## Website and privacy readiness
+
+Open `/welcome` for the React/Tailwind/Lucide website and a scripted fictional phone-call walkthrough. Browser narration is optional; it is not a live Retell call. [Website implementation](docs/website.md).
+
+The workspace’s **Data privacy** screen inventories the selected line and previews a manual cleanup. Deletion requires a fresh server-side plan, explicit confirmation and the current password in protected workspaces. Active or unresolved work is retained. Provider, exported and backup copies are separate; the screen never claims complete erasure.
+
+Set `REQUIRE_MFA=true` only after configuring the persistent authenticator key and testing enrolment; company owners and the operator must then enrol before accessing private workspace data. Voice tools retain their separate signature and caller-verification controls. The policy is not enabled on an existing deployment by editing this repository.
+
+[UK GDPR requirements](docs/privacy/requirements.md) · [DPA draft](docs/privacy/client-processing-agreement.md) · [Data flows](docs/privacy/data-flow-inventory.md) · [Retention/deletion](docs/privacy/retention-deletion.md) · [Backup/restore](docs/privacy/backup-recovery.md) · [Access controls](docs/privacy/access-controls.md) · [Incident response](docs/privacy/incident-response.md) · [Notices and rights](docs/privacy/notices-and-rights.md) · [Verification evidence](docs/privacy/verification.md).
+
+The legal entity is not formed. Legal identities, contacts, recording/retention choices, vendor agreements and deployed security evidence must be completed before a real-data pilot. These documents are templates and implementation evidence, not a certification or legal sign-off.
+
+
+## Focused product MVPs
+
+Survey enquiry capture, moving-quote intake and accounting consultation intake share the existing request, calendar and follow-up backend. Run `npm run preview:products` for a synthetic local workspace or `npm run demo:products` for provider-free acceptance rehearsals. See [scope, tests and limitations](docs/products/README.md). These workflows have not been activated on a live number.

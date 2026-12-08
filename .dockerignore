@@ -9,4 +9,6 @@
 !examples/datasets/**
 !public/
 !public/**
+!scripts/
+!scripts/backup.mjs
 public/voice-client.js

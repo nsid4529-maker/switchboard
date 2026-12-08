@@ -35,7 +35,11 @@ export class RetellProvider {
       throw failure('Retell could not be reached. Check the connection and retry.');
     }
     if (!response.ok) {
-      const help = response.status === 401 ? ' Check the server API key.' : response.status === 402 ? ' Check the Retell account balance.' : response.status === 429 ? ' Wait before trying again.' : '';
+      let help = response.status === 401 ? ' Check the server API key.' : response.status === 402 ? ' Check Retell billing and account limits.' : response.status === 429 ? ' Wait before trying again.' : '';
+      if (response.status === 402) {
+        const detail = await response.json().catch(() => ({}));
+        if (typeof detail.message === 'string' && /requires a card on file/i.test(detail.message)) help = ' Retell requires a payment card on file for this operation.';
+      }
       throw failure(`Retell rejected the request (HTTP ${response.status}).${help}`);
     }
     try {
@@ -52,6 +56,44 @@ export class RetellProvider {
     return voices.filter(v => typeof v.voice_id === 'string').map(v => ({
       voiceId: v.voice_id, name: v.voice_name || v.voice_id, accent: v.accent || '', provider: v.provider || '',
     }));
+  }
+
+  async matchingKnowledge(id, texts) {
+    const knowledge = await this.request('GET', `/get-knowledge-base/${encodeURIComponent(id)}`);
+    const sources = knowledge?.knowledge_base_sources;
+    if (knowledge?.knowledge_base_id !== id || knowledge.status !== 'complete' || knowledge.enable_auto_refresh ||
+        Object.keys(knowledge.error_messages || {}).length || !Array.isArray(sources) || sources.length !== texts.length) return null;
+    for (const expected of texts) {
+      const matches = sources.filter(source => source.type === 'text' && source.title === expected.title);
+      if (matches.length !== 1) return null;
+      let url;
+      try { url = new URL(matches[0].content_url); } catch { return null; }
+      // Fetch only Retell's observed source CDN, without API credentials or redirects.
+      if (url.protocol !== 'https:' || url.hostname !== 'dxc03zgurdly9.cloudfront.net' || url.port || url.username || url.password) return null;
+      const response = await this.fetch(url.href, { method: 'GET', redirect: 'error', signal: AbortSignal.timeout(10000) });
+      if (!response.ok || await response.text() !== expected.text) return null;
+    }
+    return id;
+  }
+
+  async getRouting(phoneNumber) {
+    if (!/^\+[1-9]\d{7,14}$/.test(phoneNumber || '')) throw failure('Choose a valid international phone number.', 400);
+    const number = await this.request('GET', `/get-phone-number/${encodeURIComponent(phoneNumber)}`);
+    if (number?.phone_number !== phoneNumber) throw failure('Retell did not confirm this phone number.');
+    if (number.fallback_number != null && !/^\+[1-9]\d{7,14}$/.test(number.fallback_number)) throw failure('Retell returned an invalid fallback number.');
+    return { phoneNumber, fallbackNumber: number.fallback_number || '',
+      paused: typeof number.inbound_fallback_enabled === 'boolean' ? number.inbound_fallback_enabled : null,
+      agents: inboundAgents(number).map(agent => ({ agentId: agent.agent_id, version: agent.agent_version })),
+      hasWebhook: Boolean(number.inbound_webhook_url), type: number.phone_number_type || 'unknown' };
+  }
+
+  async setRouting(phoneNumber, { fallbackNumber, paused }) {
+    if (!/^\+[1-9]\d{7,14}$/.test(phoneNumber || '') || !/^\+[1-9]\d{7,14}$/.test(fallbackNumber || '') || fallbackNumber === phoneNumber || typeof paused !== 'boolean')
+      throw failure('Choose a different valid fallback number and explicit pause state.', 400);
+    // Readback is performed by RoutingService even when this request times out.
+    await this.request('PATCH', `/update-phone-number/${encodeURIComponent(phoneNumber)}`, {
+      fallback_number: fallbackNumber, inbound_fallback_enabled: paused,
+    });
   }
 
   async listNumbers() {
@@ -87,7 +129,7 @@ export class RetellProvider {
       voiceId = (voices.find(v => accent.test(v.accent)) || voices[0])?.voiceId;
       if (!voiceId) throw failure('No voices are available in this Retell account.');
     }
-    let agentId, llmId, knowledgeBaseId;
+    let agentId, llmId, knowledgeBaseId, createdKnowledge = false;
     try {
       const knowledgeText = profile.knowledgeText?.trim() || '';
       const knowledgeUrls = (profile.knowledgeUrls || '').split(/\r?\n/).map(url => url.trim()).filter(Boolean);
@@ -97,7 +139,9 @@ export class RetellProvider {
         // One source avoids Retell's per-knowledge-base text-source quota; retrieval still chunks each note's text.
         ...(brainEntries.length ? [{ title: `Client brain v${profile.brain.revision || 0}`, text: brainEntries.map(entry => `[brain:${entry.id}:r${entry.revision}] ${entry.title}\n${entry.content}`).join('\n\n') }] : []),
       ];
-      if (knowledgeTexts.length || knowledgeUrls.length) {
+      if (knowledgeTexts.length && !knowledgeUrls.length && profile.prepared?.knowledgeBaseId)
+        knowledgeBaseId = await this.matchingKnowledge(profile.prepared.knowledgeBaseId, knowledgeTexts);
+      if (!knowledgeBaseId && (knowledgeTexts.length || knowledgeUrls.length)) {
         const form = new FormData();
         form.set('knowledge_base_name', `Switchboard ${profile.id.slice(0, 8)} r${profile.revision}`.slice(0, 39));
         form.set('enable_auto_refresh', 'false');
@@ -106,6 +150,7 @@ export class RetellProvider {
         let knowledge = await this.request('POST', '/create-knowledge-base', form);
         if (typeof knowledge?.knowledge_base_id !== 'string') throw failure('Retell did not return a knowledge-base identifier.');
         knowledgeBaseId = knowledge.knowledge_base_id;
+        createdKnowledge = true;
         // shortcut: long indexing jobs need a background queue; this prototype bounds indexing checks to eight polls.
         for (let attempt = 0; ['in_progress', 'refreshing_in_progress'].includes(knowledge.status) && attempt < 8; attempt++) {
           await sleep(1000);
@@ -136,7 +181,7 @@ export class RetellProvider {
     } catch (error) {
       if (agentId) await this.request('DELETE', `/delete-agent/${encodeURIComponent(agentId)}`).catch(() => {});
       if (llmId) await this.request('DELETE', `/delete-retell-llm/${encodeURIComponent(llmId)}`).catch(() => {});
-      if (knowledgeBaseId) await this.request('DELETE', `/delete-knowledge-base/${encodeURIComponent(knowledgeBaseId)}`).catch(() => {});
+      if (createdKnowledge) await this.request('DELETE', `/delete-knowledge-base/${encodeURIComponent(knowledgeBaseId)}`).catch(() => {});
       throw error;
     }
   }

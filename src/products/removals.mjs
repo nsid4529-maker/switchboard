@@ -1,0 +1,40 @@
+export default {
+  id:'removals',
+  name:'Moving enquiry desk',
+  description:'Capture moving dates, postcodes and access details so the team can prepare a quote callback.',
+  profile:{
+    workflow:'custom_workflow',
+    workflowGoal:'Capture a new moving enquiry, read back the details for correction, and offer a telephone quote consultation when configured. Keep the requested moving date separate from the consultation date. Leave incomplete or complex requests for the team.',
+    intakeFields:[
+      {key:'moving_date',label:'Requested moving date',question:'What moving date are you considering, and is it flexible? Clarify relative or ambiguous dates; leave blank if not known.',required:false},
+      {key:'collection_postcode',label:'Collection postcode',question:'What is the collection postcode? Read it back and clarify any uncertain letters or numbers.',required:true},
+      {key:'destination_postcode',label:'Destination postcode',question:'What is the destination postcode, if known? Confirm this is the destination rather than the collection postcode.',required:false},
+      {key:'property_size',label:'Property size',question:'What type and approximate size of property are you moving from? Use only the size the caller supplies.',required:false},
+      {key:'access_notes',label:'Access details',question:'Are there stairs, lifts, parking restrictions or other access details at either end that the team should know?',required:false},
+      {key:'services_requested',label:'Additional services requested',question:'Do you need packing, storage or help with particular items? Record requests without promising availability.',required:false},
+    ],
+    bookingService:'Telephone moving-quote consultation',
+    bookingDuration:15,
+    services:'Moving enquiries and telephone quote consultations. The team reviews price, moving-job availability, crew, vehicle, packing and storage requirements separately.',
+    instructions:'For a new moving enquiry, collect only relevant missing details, distinguish collection from destination, and read the answers back for correction. Clarify ambiguous dates and postcodes rather than selecting a likely answer. If a date or optional answer is unknown or declined, leave it blank and explain what the team still needs; do not infer it. A caller may request a callback even without all quote details. Book only a telephone moving-quote consultation through the calendar tool after explicit agreement. Never commit a removal job, crew, van, storage, final price or moving date based on a free consultation slot. The requested moving date is not the consultation date. Do not estimate inventory, vehicle size or job duration. Existing-job changes, complaints, cancellations and uncertain service coverage go to the team. Send a summary only through a configured tool after the caller requests it and confirms the destination; queued or requested is not delivered. A resolved FAQ needs no intake questionnaire. Respect a request to end the call.',
+  },
+  sample:{
+    callerName:'Alex Demo',
+    callbackNumber:'+447700900102',
+    answers:{moving_date:'12 February 2027, flexible by one day',collection_postcode:'E17 7AA',destination_postcode:'SE10 9NN',property_size:'Two-bedroom flat at collection',access_notes:'Collection: second floor, no lift. Destination access not yet known.',services_requested:'Packing help requested; availability needs team review'},
+  },
+  callScript:[
+    {speaker:'caller',text:'I would like a moving quote. I am going from E17 7AA to SE10 9NN, around the twelfth.'},
+    {speaker:'agent',text:'Which month and year do you mean by the twelfth?'},
+    {speaker:'caller',text:'12 February 2027, but I can move a day either side. It is a two-bedroom flat on the second floor, with no lift.'},
+    {speaker:'agent',text:'Thanks. Is that the collection property, and is there anything you know about access at the destination?'},
+    {speaker:'caller',text:'Yes, collection. I do not know the destination access yet, and I would like help packing.'},
+    {speaker:'agent',text:'So the enquiry is from E17 7AA to SE10 9NN around 12 February 2027, from a two-bedroom, second-floor flat with no lift. Destination access is still unknown, and you would like packing help. Is that right?'},
+    {speaker:'caller',text:'Yes. Can someone call me to discuss the quote?'},
+    {speaker:'agent',text:'I can help with a telephone quote consultation if the team has made one available. That would not reserve the move, a van or a crew; the team still needs to review those.'},
+  ],
+  followUp:{
+    subject:'Your moving enquiry — for team review',
+    body:'Thanks for discussing your moving enquiry. The team still needs to review the details and confirm pricing and moving-job availability. This message does not confirm a move, van, crew or consultation appointment.',
+  },
+};

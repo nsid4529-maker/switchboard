@@ -22,6 +22,21 @@ async function fixture(t) {
  }
  return {...app,request,admin,origin,company};
 }
+test('provider usage totals require operator access and line filters cannot expose another company',async t=>{
+ const f=await fixture(t),a=await f.company('UsageAlpha'),b=await f.company('UsageBravo');
+ f.store.setPrepared(a.line.id,{agentId:'usage-alpha',revision:1,version:0});
+ f.store.setPrepared(b.line.id,{agentId:'usage-bravo',revision:1,version:0});
+ for(const [agent_id,combined_cost] of [['usage-alpha',1.5],['usage-bravo',7]]) f.store.recordCall({event:'call_analyzed',call:{call_id:agent_id,agent_id,duration_ms:1000,call_cost:{combined_cost}}});
+ assert.equal((await f.request('/api/usage')).status,401);
+ assert.equal((await f.request('/api/usage','GET',undefined,a.cookie)).status,403);
+ assert.equal((await f.request('/api/usage?lineId='+a.line.id,'GET',undefined,a.cookie)).status,403);
+ assert.equal((await f.request('/api/usage?lineId='+b.line.id,'GET',undefined,a.cookie)).status,404);
+ const own=(await f.request('/api/calls?lineId='+a.line.id,'GET',undefined,a.cookie)).body.calls;
+ assert.equal(own.length,1);assert.equal(own[0].usage.retellCostUsdCents,1.5);
+ const all=await f.request('/api/usage','GET',undefined,f.admin);assert.equal(all.status,200);assert.equal(all.body.totals.totalRetellCostUsdCents,8.5);
+ const filtered=await f.request('/api/usage?lineId='+a.line.id,'GET',undefined,f.admin);assert.equal(filtered.status,200);
+ assert.equal(filtered.body.totals.totalRetellCostUsdCents,1.5);assert.equal(filtered.body.companies.length,1);assert.equal(filtered.body.companies[0].companyId,a.company.id);
+});
 test('company authentication scopes every line resource, job, call and administrative action',async t=>{
  const f=await fixture(t),a=await f.company('Alpha'),b=await f.company('Bravo');
  assert.equal((await f.request('/api/lines')).status,401);

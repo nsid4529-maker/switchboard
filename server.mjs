@@ -5,7 +5,14 @@ import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Store } from './src/store.mjs';
 import { Accounts } from './src/accounts.mjs';
+import { createAccessPolicy } from './src/access-policy.mjs';
+import { PrivacyService } from './src/privacy.mjs';
+import { RoutingService } from './src/routing.mjs';
+import { Operations } from './src/operations.mjs';
+import { OperationNotifications } from './src/operation-notifications.mjs';
 import { SmallBusinessWorkspace } from './src/workspace.mjs';
+import { products } from './src/products.mjs';
+import { EmailService, MailSender } from './src/email.mjs';
 import { Mfa } from './src/mfa.mjs';
 import { Brain } from './src/brain.mjs';
 import { CustomerRecords, parseCustomerImport } from './src/customers.mjs';
@@ -24,8 +31,8 @@ import { TwilioSms, SmsService, OwnerAlertService, HandoffNoteService, handoffRe
 const root = dirname(fileURLToPath(import.meta.url));
 const hash = value => createHash('sha256').update(value).digest();
 const loopback = host => ['127.0.0.1', 'localhost', '::1'].includes(host);
-const staticFiles = { '/': ['index.html', 'text/html'], '/index.html': ['index.html', 'text/html'],
-  '/workspace.js':['workspace.js','text/javascript'], '/style.css': ['style.css', 'text/css'], '/app.js': ['app.js', 'text/javascript'],
+const staticFiles = { '/welcome':['site.html','text/html'], '/site.js':['site.js','text/javascript'], '/site.css':['site.css','text/css'], '/inter-latin.woff2':['inter-latin.woff2','font/woff2'], '/': ['index.html', 'text/html'], '/index.html': ['index.html', 'text/html'],
+  '/email.js':['email.js','text/javascript'], '/privacy.js':['privacy.js','text/javascript'], '/controls.js':['controls.js','text/javascript'], '/workspace.js':['workspace.js','text/javascript'], '/style.css': ['style.css', 'text/css'], '/app.js': ['app.js', 'text/javascript'],
   '/join': ['join.html','text/html'], '/join.js': ['join.js','text/javascript'],
   '/verify': ['verify.html','text/html'], '/verify.js': ['verify.js','text/javascript'],
   '/voice-client.js': ['voice-client.js', 'text/javascript'] };
@@ -59,9 +66,13 @@ export function createApp({ env = process.env, store, provider, calendar, google
   const customers = new CustomerRecords({store, sender:smsSender, baseUrl:publicUrl?.origin || ''});
   const connections = new Connections({store,customers,encryptionKey:env.CONNECTOR_ENCRYPTION_KEY,adapters:connectorAdapters});
   const workspace = new SmallBusinessWorkspace({store,customers,connections});
+  const routing = new RoutingService({store,provider});
+  const operations = new Operations({store});
+  const operationNotifications = new OperationNotifications({store,operations,workspace,sender:smsSender,baseUrl:publicUrl?.origin || ''});
   const sms = new SmsService({db:store.db, sender:smsSender, booking, approvedJobs, automaticTestNumber:env.SMS_AUTOMATIC_TEST_NUMBER});
   const ownerAlerts = new OwnerAlertService({db:store.db, sender:smsSender, baseUrl:publicUrl?.origin || ''});
   const handoffNotes = new HandoffNoteService({db:store.db, sender:smsSender});
+  const privacy=new PrivacyService({store});
   const withBooking = job => ({...job, calendarBooking:booking.getBooking(job.id), approvedBookings:approvedJobs.getForCall(job.id), ownerAlert:ownerAlerts.get(job.id)});
   const legacyCalendar = {googleConnection, calendar, booking, approvedJobs, error:''};
   const companyCalendars = new Map(), oauthFlows = new Map();
@@ -80,10 +91,23 @@ export function createApp({ env = process.env, store, provider, calendar, google
     }
     return companyCalendars.get(runtimeKey);
   }
+  const mailboxes=new Map();
+  function mailboxFor(companyId,provider='google') {
+    if(!['google','microsoft'].includes(provider))throw new AppError(400,'Choose Google or Microsoft Email.');
+    if(companyId)accounts.company(companyId);
+    const key=provider+':'+(companyId || 'legacy');
+    if(!mailboxes.has(key)) {
+      const connection=new GoogleConnection({db:store.db,provider,service:'email',scope:companyId || 'legacy',clientId:env[provider.toUpperCase()+'_CLIENT_ID'],clientSecret:env[provider.toUpperCase()+'_CLIENT_SECRET'],redirectUri:redirectUri.replace('/calendar/','/email/').replace('/callback',provider==='microsoft'?'/microsoft/callback':'/callback')});
+      mailboxes.set(key,{googleConnection:connection,sender:new MailSender(connection),error:''});
+    }
+    return mailboxes.get(key);
+  }
+  const email=new EmailService({store,mailboxFor,calendarFor});
   const sessions = new Map();
   const loginAttempts = new Map();
   const busy = new Set();
   const paidAttempts = [];
+  const activeCallActions = new Map();
 
   const sessionToken = req => /(?:^|;\s*)switchboard_session=([^;]+)/.exec(req.headers.cookie || '')?.[1];
   function principalFor(token) {
@@ -98,6 +122,7 @@ export function createApp({ env = process.env, store, provider, calendar, google
     res.setHeader('Set-Cookie', `switchboard_session=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=43200${publicUrl ? '; Secure' : ''}`);
   }
   const subjectFor = principal => principal.role==='company' ? principal.userId : 'operator';
+  const accessPolicy=createAccessPolicy({env,mfa,subjectFor});
   const passwordVersion = subject => subject==='operator' ? password : accounts.passwordVersion(subject);
   function operatorSession(mfaVerified=false) {const token=randomBytes(32).toString('hex');sessions.set(token,{expires:Date.now()+12*3600000,mfaVerified});return token;}
   function finishPassword(req,res,token) {
@@ -109,7 +134,7 @@ export function createApp({ env = process.env, store, provider, calendar, google
       res.setHeader('Set-Cookie',[`switchboard_session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0${publicUrl ? '; Secure' : ''}`,`switchboard_mfa=${challenge}; HttpOnly; SameSite=Strict; Path=/api/login/mfa; Max-Age=300${publicUrl ? '; Secure' : ''}`]);
       return json(res,200,{authenticated:false,mfaRequired:true});
     }
-    setSession(req,res,token);return json(res,200,{authenticated:true});
+    setSession(req,res,token);return json(res,200,{authenticated:true,...accessPolicy.status(principalFor(token))});
   }
   async function confirmPassword(req,principal,input) {
     if(principal.role==='company') {
@@ -129,6 +154,29 @@ export function createApp({ env = process.env, store, provider, calendar, google
     busy.add(id);
     try { return await action(); } finally { busy.delete(id); }
   }
+  async function callAction(call, action) {
+    if(privacy.isDeletedCall(call?.call_id))throw new AppError(410,'This call has been removed. Ask the team for help.');
+    const profile=typeof call?.agent_id==='string' ? store.profileSnapshot(call.agent_id) : null;
+    if(!profile)return await action();
+    activeCallActions.set(profile.id,(activeCallActions.get(profile.id) || 0)+1);
+    try{return await action();}
+    finally{const count=activeCallActions.get(profile.id)-1;if(count)activeCallActions.set(profile.id,count);else activeCallActions.delete(profile.id);}
+  }
+  async function observedAction(lineId, component, operationId, action, callId) {
+    const linkedCall=callId && store.db.prepare('SELECT id FROM calls WHERE id=? AND line_id=?').get(callId,lineId)?.id;
+    try {
+      const result = await action();
+      const prefix = component === 'customers' ? 'crm' : component;
+      if ((component==='calendar' && result?.status==='pending') || ['needs_review','unknown'].includes(result?.status) || result?.needsReview)
+        operations.recordFailure(lineId,{code:prefix+'_uncertain',operationId,callId:linkedCall});
+      else if (result?.status === 'rejected') operations.recordFailure(lineId,{code:prefix+'_failed',operationId,callId:linkedCall});
+      else if(result?.status!=='pending') operations.recordSuccess(lineId,component);
+      return result;
+    } catch(error) {
+      if (!error.status || error.status >= 500) operations.recordFailure(lineId,{code:(component==='customers'?'crm':component)+'_failed',operationId,callId:linkedCall});
+      throw error;
+    }
+  }
   async function prepare(line) {
     const customerConnectionId = connections.preparation(line);
     const {googleConnection,calendar}=calendarFor(line.companyId,line.bookingProvider);
@@ -143,6 +191,7 @@ export function createApp({ env = process.env, store, provider, calendar, google
     // Handoff notes need a public tool URL, a sender and a mobile that can receive them.
     const notes = Boolean(webhookUrl && smsSender.configured && handoffRecipient(line));
     if (line.prepared?.revision === line.revision && (line.prepared.webhookUrl || null) === webhookUrl && (line.prepared.automaticSmsKey || '') === automaticSmsKey && Boolean(line.prepared.handoffNotes) === notes) return line;
+    if(line.emailMode==='live' && !mailboxFor(line.companyId,line.emailProvider).sender.configured)throw new AppError(503,'Connect the company sending mailbox before preparing live email.');
     const snapshot = brain.snapshot(line.id);
     const prepared = await provider.prepare({ ...line, brain: snapshot }, { webhookUrl, automaticTestNumber, handoffNotes: notes });
     return store.setPrepared(line.id, { ...prepared, customerConnectionId, customerConnectionWriteRevision:line.customerConnectionWriteRevision || 0, automaticSmsKey, brainRevision: snapshot.revision, brainEntryCount: snapshot.entries.length }, 'prepared', snapshot);
@@ -197,6 +246,7 @@ export function createApp({ env = process.env, store, provider, calendar, google
         if (!provider.verifyWebhook(raw, req.headers['x-retell-signature'])) throw new AppError(401, 'Invalid webhook signature.');
         let event;
         try { event = JSON.parse(raw); } catch { throw new AppError(400, 'Invalid webhook JSON.'); }
+        if(privacy.isDeletedCall(event?.call?.call_id))return json(res,200,{received:true});
         // Commit the call, verification revocation and durable follow-ups before acknowledging delivery.
         store.db.exec('BEGIN IMMEDIATE');
         try {
@@ -205,29 +255,43 @@ export function createApp({ env = process.env, store, provider, calendar, google
           if (call?.agentId && event.event === 'call_analyzed') {
             const snapshot = store.profileSnapshot(call.agentId);
             sms.enqueue(call, snapshot);
+            email.enqueue(call, snapshot);
             ownerAlerts.enqueue(call, snapshot);
             brain.observe(call, snapshot);
-          workspace.observe(call);
+          }
+          if(call?.lineId && call.callType==='phone_call' && ['call_ended','call_analyzed'].includes(event.event)) {
+            workspace.observe(call);
+            if (call.disconnectionReason?.startsWith('error_') || event.call?.call_status === 'error')
+              operations.recordFailure(call.lineId,{code:'call_failed',operationId:call.id,callId:call.id,...(call.endedAt?{observedAt:call.endedAt}:{})});
+            else if(call.endedAt) operations.recordSuccess(call.lineId,'phone',{observedAt:call.endedAt});
           }
           store.db.exec('COMMIT');
         } catch(error) {store.db.exec('ROLLBACK');throw error;}
         return json(res, 200, { received: true });
       }
-      if (['/api/calendar/oauth/callback','/api/calendar/oauth/microsoft/callback'].includes(path) && req.method === 'GET') {
-        const cookie = /(?:^|;\s*)switchboard_google=([^;]+)/.exec(req.headers.cookie || '')?.[1];
+      if (['/api/calendar/oauth/callback','/api/calendar/oauth/microsoft/callback','/api/email/oauth/callback','/api/email/oauth/microsoft/callback'].includes(path) && req.method === 'GET') {
+        const purpose=path.startsWith('/api/email/')?'email':'calendar';
+        const cookie = new RegExp('(?:^|;\\s*)switchboard_'+(purpose==='email'?'email':'google')+'=([^;]+)').exec(req.headers.cookie || '')?.[1];
         let result = 'connected';
         const state=requestUrl.searchParams.get('state'), flow=oauthFlows.get(state);
         oauthFlows.delete(state);
         try {
-          if (!flow || (flow.provider || 'google')!==(path.includes('/microsoft/') ? 'microsoft' : 'google') || flow.expires<Date.now()) throw new AppError(403,'Google connection expired. Start again.');
+          if (!flow || (flow.purpose || 'calendar')!==purpose || (flow.provider || 'google')!==(path.includes('/microsoft/') ? 'microsoft' : 'google') || flow.expires<Date.now()) throw new AppError(403,'Google connection expired. Start again.');
           await flow.runtime.googleConnection.finish({state,cookie,code:requestUrl.searchParams.get('code'),sessionValid:token=> {
             const user=token==='local' ? (!password ? {role:'admin'} : null) : principalFor(token);
             return Boolean(user && (user.role==='admin' || user.companyId===flow.companyId));
           }});
           flow.runtime.error='';
         } catch(error) { result='error'; if(flow) flow.runtime.error=error instanceof AppError ? error.message : 'Google connection failed. Try again.'; }
-        res.writeHead(303, {'Location': `/?calendar=${result}${flow?.lineId ? '&lineId='+encodeURIComponent(flow.lineId) : ''}`, 'Cache-Control':'no-store', 'Set-Cookie':`switchboard_google=; HttpOnly; SameSite=Lax; Path=/api/calendar/oauth; Max-Age=0${publicUrl ? '; Secure' : ''}`});
+        res.writeHead(303, {'Location': `/?${purpose}=${result}${flow?.lineId ? '&lineId='+encodeURIComponent(flow.lineId) : ''}`, 'Cache-Control':'no-store', 'Set-Cookie':`switchboard_${purpose==='email'?'email':'google'}=; HttpOnly; SameSite=Lax; Path=/api/${purpose}/oauth; Max-Age=0${publicUrl ? '; Secure' : ''}`});
         return res.end();
+      }
+      if(path==='/api/tools/email/request' && req.method==='POST') {
+        requireProvider();const raw=await body(req);
+        if(!provider.verifyWebhook(raw,req.headers['x-retell-signature']))throw new AppError(401,'Invalid tool signature.');
+        let input;try{input=JSON.parse(raw);}catch{throw new AppError(400,'Invalid tool JSON.');}
+        if(input?.name!=='request_email')throw new AppError(400,'Invalid email tool name.');
+        return json(res,200,await callAction(input.call,()=>email.request(input.call,input.args)));
       }
       if (path === '/api/identity/approval' && req.method === 'POST') {
         const input = await payload(req);
@@ -240,7 +304,9 @@ export function createApp({ env = process.env, store, provider, calendar, google
         let input; try { input=JSON.parse(raw); } catch { throw new AppError(400,'Invalid tool JSON.'); }
         const action=path.split('/').pop(), names={access:'request_customer_access',read:'read_customer_record',save:'save_customer_record'};
         if (input?.name !== names[action]) throw new AppError(400,'Invalid customer tool name.');
-        const result = action === 'access' ? await connections.requestAccess(input.call,input.args) : action === 'read' ? await connections.read(input.call) : await connections.save(input.call,input.args);
+        const execute=()=>action === 'access' ? connections.requestAccess(input.call,input.args) : action === 'read' ? connections.read(input.call) : connections.save(input.call,input.args);
+        const profile=typeof input.call?.agent_id==='string' ? store.profileSnapshot(input.call.agent_id) : null;
+        const result=await callAction(input.call,()=>profile ? observedAction(profile.id,'customers',`${input.call?.call_id}:${action}:${input.args?.version ?? ''}`,execute,input.call?.call_id) : execute());
         return json(res,200,result);
       }
       if (['/api/tools/demo/lookup', '/api/tools/demo/complete', '/api/tools/demo/update'].includes(path) && req.method === 'POST') {
@@ -251,7 +317,7 @@ export function createApp({ env = process.env, store, provider, calendar, google
         try { input = JSON.parse(raw); } catch { throw new AppError(400, 'Invalid tool JSON.'); }
         const lookup = path.endsWith('/lookup'), update = path.endsWith('/update');
         if (input?.name !== (lookup ? 'lookup_demo_customer' : update ? 'update_customer_record' : 'complete_demo_action')) throw new AppError(400, 'Invalid demo tool name.');
-        return json(res, 200, lookup ? demo.lookup(input.call, input.args) : update ? demo.updateCustomer(input.call, input.args) : demo.complete(input.call, input.args));
+        return json(res, 200, await callAction(input.call,()=>lookup ? demo.lookup(input.call, input.args) : update ? demo.updateCustomer(input.call, input.args) : demo.complete(input.call, input.args)));
       }
       if (['/api/tools/calendar/availability', '/api/tools/calendar/book', '/api/tools/approved-jobs/availability', '/api/tools/approved-jobs/book'].includes(path) && req.method === 'POST') {
         requireProvider();
@@ -263,15 +329,17 @@ export function createApp({ env = process.env, store, provider, calendar, google
         const isApprovedJob = path.startsWith('/api/tools/approved-jobs/');
         const expected = isApprovedJob ? (path.endsWith('/book') ? 'book_approved_job' : 'check_approved_job_availability') : (path.endsWith('/book') ? 'book_appointment' : 'check_availability');
         if (input?.name !== expected || call?.call_type !== 'phone_call' || call?.call_status !== 'ongoing' || typeof call?.agent_id !== 'string' || typeof call?.call_id !== 'string' || !input.args || typeof input.args !== 'object' || Array.isArray(input.args)) throw new AppError(400, 'An active telephone call with valid booking arguments is required.');
+        return await callAction(call,async()=>{
         const profile = store.bookingProfile(call.agent_id);
         const {googleConnection,booking,approvedJobs}=calendarFor(profile.companyId,profile.bookingProvider);
         if (!(isApprovedJob ? profile.approvedBookingEnabled : profile.bookingEnabled)) throw new AppError(403, 'This agent cannot make this type of booking.');
-        if (!googleConnection.connected) throw new AppError(503, 'Google Calendar is not connected. Take a callback request.');
-        if (profile.customerConnectionId) await connections.read(call);
+        if (!googleConnection.connected) { operations.recordFailure(profile.id,{code:'calendar_failed',operationId:call.call_id+':disconnected',callId:store.db.prepare('SELECT id FROM calls WHERE id=? AND line_id=?').get(call.call_id,profile.id)?.id});throw new AppError(503, 'Calendar is not connected. Take a callback request.'); }
+        if (profile.customerConnectionId) await observedAction(profile.id,'customers',call.call_id+':booking-read',()=>connections.read(call),call.call_id);
         const customer = profile.customerRecordsEnabled ? customers.bookingContext(call) : profile.demoDataset === 'hvac' ? demo.bookingContext(call, path.endsWith('/book') ? input.args : null) : null;
         const context = {callId:call.call_id, agentId:call.agent_id, profile, ...(customer ? {customer} : {})};
         const engine = isApprovedJob ? approvedJobs : booking;
-        return json(res, 200, await (path.endsWith('/book') ? engine.book(context,input.args) : engine.availability(context,input.args)));
+        return json(res, 200, await observedAction(profile.id,'calendar',`${call.call_id}:${expected}`,()=>path.endsWith('/book') ? engine.book(context,input.args) : engine.availability(context,input.args),call.call_id));
+        });
       }
       if (path === '/api/tools/handoff/note' && req.method === 'POST') {
         requireProvider();
@@ -283,6 +351,7 @@ export function createApp({ env = process.env, store, provider, calendar, google
         if (input?.name !== 'send_handoff_note' || call?.call_type !== 'phone_call' || call?.call_status !== 'ongoing' || typeof call?.agent_id !== 'string' || typeof call?.call_id !== 'string' || call.call_id.length > 200 ||
           !args || typeof args !== 'object' || Array.isArray(args) || ['callerName', 'request', 'stepsTaken'].some(key => args[key] !== undefined && (typeof args[key] !== 'string' || args[key].length > 500)))
           throw new AppError(400, 'An active telephone call with valid handoff details is required.');
+        return await callAction(call,async()=>{
         const profile = store.profileSnapshot(call.agent_id);
         if (!profile?.escalationPhone) throw new AppError(403, 'This agent has no configured transfer.');
         const note = handoffNotes.enqueue({callId:call.call_id, fromNumber:typeof call.from_number === 'string' ? call.from_number : '', profile, args});
@@ -290,9 +359,10 @@ export function createApp({ env = process.env, store, provider, calendar, google
         return json(res, 200, note.status === 'skipped'
           ? { status: 'not_sent', message: 'No note could be sent. Transfer now anyway; do not mention the note.' }
           : { status: 'queued', message: 'Note queued for the team. Transfer now; do not tell the caller it was delivered.' });
+        });
       }
       if (path === '/api/status' && req.method === 'GET') {
-        return json(res, 200, { configured, authenticated: authenticated(req), authRequired: Boolean(password), webhookReady: Boolean(webhookUrl), ...(principalFor(sessionToken(req)) || {}), ...(principalFor(sessionToken(req))?.role==='admin' ? {webhookUrl} : {}) });
+        return json(res, 200, { configured, authenticated: authenticated(req), authRequired: Boolean(password), webhookReady: Boolean(webhookUrl), ...(principalFor(sessionToken(req)) || {}), ...accessPolicy.status(principalFor(sessionToken(req))), ...(principalFor(sessionToken(req))?.role==='admin' && !accessPolicy.status(principalFor(sessionToken(req))).enrollmentRequired ? {webhookUrl} : {}) });
       }
       if (path === '/api/accounts/invite' && req.method === 'POST') {
         const input=await payload(req), invite=accounts.reviewInvite(input.token);
@@ -329,6 +399,7 @@ export function createApp({ env = process.env, store, provider, calendar, google
       }
       if (path.startsWith('/api/') && !authenticated(req)) throw new AppError(401, 'Sign in to manage your phone lines.');
       const principal=principalFor(sessionToken(req));
+      if(path.startsWith('/api/'))accessPolicy.assertRequest(principal,req.method,path);
       if(path==='/api/account/security' && req.method==='GET') return json(res,200,mfa.status(subjectFor(principal)));
       if(path==='/api/account/security/setup' && req.method==='POST') {
         const input=await payload(req);await confirmPassword(req,principal,input.password);
@@ -362,10 +433,24 @@ export function createApp({ env = process.env, store, provider, calendar, google
           return json(res,201,{...safe,inviteUrl:`${publicUrl?.origin || requestUrl.origin}/join#${token}`});
         }
       }
+      if(path.startsWith('/api/email/')) {
+        if(!queryLine)throw new AppError(400,'Select a company phone line.');
+        const profile=store.line(queryLine),mail=mailboxFor(profile.companyId,profile.emailProvider),connection=mail.googleConnection;
+        if(path==='/api/email/status' && req.method==='GET')return json(res,200,{configured:connection.configured,connected:connection.connected,provider:profile.emailProvider,mode:profile.emailMode,redirectUri:connection.redirectUri,error:mail.error});
+        if(path==='/api/email/outbox' && req.method==='GET')return json(res,200,{items:email.list(queryLine)});
+        if(path==='/api/email/disconnect' && req.method==='POST'){await payload(req);connection.disconnect();mail.error='';return json(res,200,{connected:false});}
+        if(path==='/api/email/connect' && req.method==='POST') {
+          await payload(req);const token=sessionToken(req)||'local',{url,state}=connection.begin(token);
+          for(const [key,flow] of oauthFlows)if(flow.expires<Date.now())oauthFlows.delete(key);
+          oauthFlows.set(state,{runtime:mail,provider:profile.emailProvider,purpose:'email',companyId:profile.companyId,lineId:queryLine,expires:Date.now()+600000});
+          res.setHeader('Set-Cookie',`switchboard_email=${state}; HttpOnly; SameSite=Lax; Path=/api/email/oauth; Max-Age=600${publicUrl ? '; Secure' : ''}`);
+          return json(res,200,{url});
+        }
+      }
       if (path === '/api/sms/status' && req.method === 'GET' && principal.role==='company') return json(res,200,{configured:smsSender.configured,message:smsSender.configured ? 'SMS is available for reviewed phone agents.' : 'Your operator needs to connect SMS.'});
       if (path === '/api/sms/status' && req.method === 'GET') return json(res, 200, {configured:smsSender.configured, sender:smsSender.configured ? smsSender.fromNumber : '', automaticTestLast4:sms.automaticTestNumber.slice(-4), message:smsSender.configured ? `SMS sender configured.${sms.automaticTestNumber ? ` Automatic summaries are enabled for the pre-authorised test mobile ending ${sms.automaticTestNumber.slice(-4)}.` : ''} Delivery is verified separately for each message.` : 'Add TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN and TWILIO_FROM_NUMBER on the server. No texts will be sent until a sender is connected.'});
       if (path === '/api/calendar/status' && req.method === 'GET') return json(res, 200, {configured:googleConnection.configured, connected:googleConnection.connected, provider:selectedCalendarProvider, redirectUri:googleConnection.redirectUri || redirectUri, error:runtime.error});
-      if (path === '/api/calendar/calendars' && req.method === 'GET') return json(res, 200, {calendars:(await calendar.listCalendars()).map(item=>({id:item.id, summary:item.name, timeZone:item.timezone}))});
+      if (path === '/api/calendar/calendars' && req.method === 'GET') return json(res, 200, {calendars:(await (queryLine ? observedAction(queryLine,'calendar',randomBytes(16).toString('hex'),()=>calendar.listCalendars()) : calendar.listCalendars())).map(item=>({id:item.id, summary:item.name, timeZone:item.timezone}))});
       if (path === '/api/calendar/disconnect' && req.method === 'POST') {
         await payload(req);
         googleConnection.disconnect();
@@ -427,16 +512,78 @@ export function createApp({ env = process.env, store, provider, calendar, google
         if (req.method === 'GET') return json(res, 200, { job: withBooking(store.job(id)) });
         return json(res, 200, { job: withBooking(store.updateJob(id, await payload(req))) });
       }
+      if (path === '/api/usage' && req.method === 'GET') {
+        if (principal?.role !== 'admin') throw new AppError(403,'Only the workspace operator can view provider cost totals.');
+        return json(res,200,store.usage(queryLine ? [queryLine] : accounts.visibleLines(principal).map(line=>line.id)));
+      }
       if (path === '/api/calls' && req.method === 'GET') return json(res, 200, { calls: store.calls(requestUrl.searchParams.get('lineId')).map(call => ({...call,sms:sms.get(call.id),ownerAlert:ownerAlerts.get(call.id),handoffNote:handoffNotes.get(call.id)})) });
       if (path === '/api/voices' && req.method === 'GET') { requireProvider(); return json(res, 200, { voices: await provider.listVoices() }); }
       if (path === '/api/numbers' && req.method === 'GET' && principal.role==='company') return json(res,200,{numbers:accounts.visibleLines(principal).filter(line=>line.phoneNumber).map(line=>({phone_number:line.phoneNumber}))});
       if (path === '/api/numbers' && req.method === 'GET') { requireProvider(); return json(res, 200, { numbers: await provider.listNumbers() }); }
-      const workspaceMatch=/^\/api\/lines\/([a-f0-9-]{36})\/workspace(?:\/(setup|customers|export|requests)(?:\/([^/]+))?(?:\/(availability|book))?)?$/.exec(path);
+      const privacyMatch=/^\/api\/lines\/([a-f0-9-]{36})\/privacy(?:\/(preview|execute))?$/.exec(path);
+      if(privacyMatch) {
+        const [,id,action]=privacyMatch;
+        if(req.method==='GET' && !action)return json(res,200,privacy.inventory(id,principal));
+        if(req.method==='POST' && action) {
+          const input=await payload(req);
+          if(action==='execute' && (password || principal.role==='company'))await confirmPassword(req,principal,input.password);
+          return await locked(id,async()=>{
+            if(action==='execute' && activeCallActions.has(id))throw new AppError(409,'A caller action is still running on this line. Wait for it to finish and create a new preview.');
+            return json(res,200,action==='preview' ? privacy.preview(id,input,principal) : privacy.execute(id,input,principal));
+          });
+        }
+      }
+      const routingMatch=/^\/api\/lines\/([a-f0-9-]{36})\/routing(?:\/(check|pause))?$/.exec(path);
+      if(routingMatch) {
+        const [,id,action]=routingMatch,actor=principal.userId || 'operator';
+        if(!action && req.method==='GET') return json(res,200,{routing:routing.get(id),audit:routing.audit(id)});
+        if((!action && req.method==='PUT') || (action && req.method==='POST')) {
+          const input=await payload(req);
+          if(action) requireProvider();
+          return await locked(id,async()=>{
+            let result;
+            try { result=action==='check' ? await routing.check(id,actor) : action==='pause' ? await routing.setPaused(id,input,actor) : routing.save(id,input,actor); }
+            catch(error) {
+              if(action && (!error.status || error.status>=500)) operations.recordFailure(id,{code:'routing_failed',operationId:input.operationId || randomBytes(16).toString('hex')});
+              throw error;
+            }
+            if(['failed','uncertain'].includes(result.operation?.status)) operations.recordFailure(id,{code:result.operation.status==='uncertain'?'routing_uncertain':'routing_failed',operationId:result.operation.id});
+            if(action==='check' || (action && result.operation?.status==='verified')) operations.recordSuccess(id,'routing');
+            return json(res,200,{routing:result,audit:routing.audit(id)});
+          });
+        }
+      }
+      const operationsMatch=/^\/api\/lines\/([a-f0-9-]{36})\/operations(?:\/(notifications|[a-f0-9-]{36}))?$/.exec(path);
+      if(operationsMatch) {
+        const [,id,alertId]=operationsMatch,profile=store.line(id);
+        if(alertId==='notifications') {
+          if(req.method==='GET')return json(res,200,operationNotifications.status(id));
+          if(req.method==='PUT')return json(res,200,operationNotifications.configure(id,await payload(req),principal.userId || 'operator'));
+          if(req.method==='POST')return json(res,202,operationNotifications.test(id,await payload(req)));
+          throw new AppError(405,'Method not allowed.');
+        }
+        if(req.method==='GET' && !alertId) {
+          operations.refreshOutboxes(id);
+          const connection=connections.status(id),calendarConnection=calendarFor(profile.companyId,profile.bookingProvider).googleConnection;
+          return json(res,200,{alerts:operations.list(id,{includeResolved:requestUrl.searchParams.get('resolved')==='true'}),components:operations.status(id,{
+            phone:{configured,connected:Boolean(profile.live)},routing:{configured,connected:Boolean(profile.live)},
+            calendar:{configured:calendarConnection.configured,connected:calendarConnection.connected},
+            customers:{configured:Boolean(connections.row(id) || profile.customerFields?.length),connected:connections.row(id) ? connection.connected : undefined},sms:{configured:smsSender.configured},
+            email:{configured:profile.emailMode==='live' && mailboxFor(profile.companyId,profile.emailProvider).googleConnection.configured,connected:profile.emailMode==='live' && mailboxFor(profile.companyId,profile.emailProvider).googleConnection.connected}
+          })});
+        }
+        if(req.method==='PUT' && alertId) return json(res,200,{alert:operations.update(id,alertId,await payload(req),principal.userId || 'operator')});
+      }
+      const workspaceMatch=/^\/api\/lines\/([a-f0-9-]{36})\/workspace(?:\/(setup|products|customers|export|requests)(?:\/([^/]+))?(?:\/(availability|book))?)?$/.exec(path);
       if(workspaceMatch) {
         const [,id,resource,rawItem,action]=workspaceMatch, profile=workspace.local(id);
         let item;try{item=rawItem ? decodeURIComponent(rawItem) : null;}catch{throw new AppError(400,'Invalid record reference.');}
         const actor=principal.userId || 'operator';
         if(!resource && req.method==='GET')return json(res,200,workspace.list(id,{query:requestUrl.searchParams.get('query') || '',offset:Number(requestUrl.searchParams.get('offset') || 0)}));
+        if(resource==='products' && req.method==='GET')return json(res,200,{products});
+        if(resource==='products' && req.method==='POST') {
+          const input=await payload(req);return await locked(id,async()=>json(res,200,{line:workspace.applyProduct(id,input)}));
+        }
         if(resource==='setup' && req.method==='POST') {
           const input=await payload(req);store.checkRevision(profile,input.revision);
           if(profile.customerFields.length)return json(res,200,{line:profile});
@@ -451,18 +598,19 @@ export function createApp({ env = process.env, store, provider, calendar, google
           res.writeHead(200,{'Content-Type':'text/csv; charset=utf-8','Content-Disposition':'attachment; filename="switchboard-customers.csv"','Cache-Control':'no-store'});return res.end(workspace.export(id));
         }
         if(resource==='requests') {
-          if(req.method==='GET' && !action)return json(res,200,item ? {request:workspace.request(id,item)} : {requests:workspace.requests(id,requestUrl.searchParams.get('reference') || '')});
+          if(req.method==='GET' && !action)return json(res,200,item ? {request:workspace.request(id,item)} : {requests:workspace.requests(id,requestUrl.searchParams.get('reference') || ''),callbackSummary:workspace.callbackSummary(id)});
           if(!action && ['POST','PUT'].includes(req.method)) {
             const input=await payload(req);return await locked(id,async()=>json(res,item?200:201,{request:workspace.saveRequest(id,item,input,actor)}));
           }
           if(item && ['availability','book'].includes(action) && req.method==='POST') {
             const input=await payload(req);
             return await locked(id,async()=>{
+            if(input.requestVersion!==workspace.request(id,item).version)throw new AppError(409,'The request changed. Reload its details and confirm the appointment again.');
             const context=workspace.bookingContext(id,item),runtime=calendarFor(profile.companyId,profile.bookingProvider);
             if(action==='book' && input.callbackNumber!==customers.record(id,context.customer.customerId).phone)throw new AppError(400,'Use the selected customer’s registered mobile for this appointment.');
-            if(!runtime.googleConnection.connected)throw new AppError(503,'Connect this company’s calendar before booking.');
-            if(!(await runtime.calendar.listCalendars()).some(calendar=>calendar.id===profile.bookingCalendarId))throw new AppError(403,'Choose a writable calendar for this company.');
-            const result=action==='book' ? await runtime.booking.book(context,input) : await runtime.booking.availability(context,input);
+            if(!runtime.googleConnection.connected){operations.recordFailure(id,{code:'calendar_failed',operationId:item+':disconnected'});throw new AppError(503,'Connect this company’s calendar before booking.');}
+            if(!(await observedAction(id,'calendar',item+':calendars',()=>runtime.calendar.listCalendars())).some(calendar=>calendar.id===profile.bookingCalendarId))throw new AppError(403,'Choose a writable calendar for this company.');
+            const result=await observedAction(id,'calendar',`${item}:${action}`,()=>action==='book' ? runtime.booking.book(context,{...input,intakeAnswers:workspace.request(id,item).intakeAnswers || {}}) : runtime.booking.availability(context,input));
             return json(res,200,{...result,request:workspace.request(id,item)});
             });
           }
@@ -474,7 +622,7 @@ export function createApp({ env = process.env, store, provider, calendar, google
         if (!action && req.method==='GET') return json(res,200,connections.status(id));
         if (req.method==='POST') {
           const input=await payload(req);
-          return await locked(id,async()=>json(res,200,action==='sync' ? await connections.sync(id,input) : action==='disconnect' ? connections.disconnect(id,input) : action==='reconnect' ? await connections.reconnect(id,input) : action==='writes' ? await connections.configureWrites(id,input) : await connections.connect(id,input)));
+          return await locked(id,async()=>json(res,200,action==='sync' ? await observedAction(id,'customers',randomBytes(16).toString('hex'),()=>connections.sync(id,input)) : action==='disconnect' ? connections.disconnect(id,input) : action==='reconnect' ? await connections.reconnect(id,input) : action==='writes' ? await connections.configureWrites(id,input) : await connections.connect(id,input)));
         }
       }
       const excelMatch = /^\/api\/lines\/([a-f0-9-]{36})\/customers\/excel$/.exec(path);
@@ -547,6 +695,7 @@ export function createApp({ env = process.env, store, provider, calendar, google
           requireProvider();
           return await locked(id, async () => {
             const line = store.line(id);
+            if(['pending','uncertain'].includes(routing.get(id).operation?.status)) throw new AppError(409,'Check the unresolved routing change before changing the published agent.');
             const target = store.rollbackTarget(id, input);
             const profile = store.profileSnapshot(target.agentId);
             if (!webhookUrl || target.webhookUrl !== webhookUrl)
@@ -572,6 +721,7 @@ export function createApp({ env = process.env, store, provider, calendar, google
             let line = store.line(id);
             store.checkRevision(line, input.revision);
             if (action === 'activate') {
+              if(['pending','uncertain'].includes(routing.get(id).operation?.status)) throw new AppError(409,'Check the unresolved routing change before changing the published agent.');
               if (!webhookUrl) throw new AppError(400, 'Set PUBLIC_BASE_URL to your hosted HTTPS address before connecting a telephone number.');
               if (!line.phoneNumber) throw new AppError(400, 'Choose and save a phone number from your Retell account first.');
               if (line.ownerAlertNumber && !smsSender.configured) throw new AppError(503, 'Connect a Twilio SMS sender before activating a line with owner alerts, or clear the alert number.');
@@ -584,10 +734,10 @@ export function createApp({ env = process.env, store, provider, calendar, google
               if (paidAttempts.length >= 5) throw new AppError(429, 'Wait a minute before starting another voice test.');
               paidAttempts.push(now);
               // A separate test engine physically omits telephone transfer tools; a prompt alone cannot enforce this.
-              if (line.customerRecordsEnabled || line.escalationPhone || line.bookingEnabled || line.approvedBookingEnabled || line.smsEnabled || line.customerUpdatesEnabled) {
+              if ((line.emailMode && line.emailMode!=='disabled') || line.customerRecordsEnabled || line.escalationPhone || line.bookingEnabled || line.approvedBookingEnabled || line.smsEnabled || line.customerUpdatesEnabled) {
                 if (line.testPrepared?.revision !== line.revision || (line.testPrepared.webhookUrl || null) !== webhookUrl) {
                   const snapshot = brain.snapshot(id);
-                  const testPrepared = await provider.prepare({ ...line, brain: snapshot, escalationPhone: '', customerRecordsEnabled:false, customerCreateEnabled:false, customerUpdatesEnabled: false, bookingEnabled: false, approvedBookingEnabled: false, smsEnabled: false }, { webhookUrl });
+                  const testPrepared = await provider.prepare({ ...line, brain: snapshot, emailMode:'disabled', escalationPhone: '', customerRecordsEnabled:false, customerCreateEnabled:false, customerUpdatesEnabled: false, bookingEnabled: false, approvedBookingEnabled: false, smsEnabled: false }, { webhookUrl });
                   line = store.setPrepared(id, { ...testPrepared, brainRevision: snapshot.revision, brainEntryCount: snapshot.entries.length }, 'testPrepared', snapshot);
                 }
                 return json(res, 200, await provider.createWebCall(line.testPrepared, { lineId: id }));
@@ -620,14 +770,14 @@ export function createApp({ env = process.env, store, provider, calendar, google
   });
   server.requestTimeout = 35_000;
   server.headersTimeout = 15_000;
-  server.on('listening', () => { sms.start(); ownerAlerts.start(); handoffNotes.start(); });
-  server.on('close', () => { sms.stop().catch(() => {}); ownerAlerts.stop().catch(() => {}); handoffNotes.stop().catch(() => {}); });
-  return { server, store, brain, demo, customers, connections, workspace, accounts, mfa, calendarFor, host, sms, ownerAlerts, handoffNotes };
+  server.on('listening', () => { operationNotifications.start(); email.start(); sms.start(); ownerAlerts.start(); handoffNotes.start(); });
+  server.on('close', () => { operationNotifications.stop().catch(() => {}); email.stop().catch(() => {}); sms.stop().catch(() => {}); ownerAlerts.stop().catch(() => {}); handoffNotes.stop().catch(() => {}); });
+  return { server, store, brain, demo, customers, connections, workspace, routing, operations, operationNotifications, privacy, accounts, mfa, calendarFor, host, sms, email, mailboxFor, ownerAlerts, handoffNotes };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const app = createApp();
   const port = Number(process.env.PORT || 4318);
   app.server.listen(port, app.host, () => console.log(`Switchboard is running at http://${app.host}:${port}`));
-  for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, async () => { await app.sms.stop(); await app.ownerAlerts.stop(); await app.handoffNotes.stop(); app.server.close(() => { app.store.close(); process.exit(0); }); });
+  for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, async () => { await app.operationNotifications.stop(); await app.email.stop(); await app.sms.stop(); await app.ownerAlerts.stop(); await app.handoffNotes.stop(); app.server.close(() => { app.store.close(); process.exit(0); }); });
 }

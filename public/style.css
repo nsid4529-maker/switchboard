@@ -51,3 +51,8 @@
 #workspace-import-slot .brain-card { margin-top: 20px; }
 #workspace-customer-inputs { display: grid; grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); gap: 16px; }
 #workspace-view .field-help { overflow-wrap: anywhere; }
+
+/* Routing and observed failures */
+#controls-view .check-row{display:flex;align-items:flex-start;gap:.6rem;margin:1rem 0}#controls-view .check-row input{width:auto;margin-top:.2rem}#controls-view label{display:block;margin:.8rem 0}#controls-view .check-row{display:flex}.operation-alert{border-top:1px solid var(--border,#dce3dd);padding:1rem 0}.operation-alert button{margin:.3rem .4rem .3rem 0}#route-state{font-weight:600}
+
+#privacy-view label{display:block;margin:1rem 0}#privacy-view .check-row{display:flex;gap:.7rem}#privacy-view .check-row input{width:auto;flex:none}#privacy-inventory,#privacy-counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.3rem 1rem}

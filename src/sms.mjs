@@ -57,7 +57,7 @@ export function summaryText(call, profile, appointment, jobs = []) {
 }
 
 // Durable one-message-per-call outbox: claims before sending, polls receipts and never resends an uncertain attempt.
-class Outbox {
+export class Outbox {
   constructor({db, sender, now = Date.now, table, linkedToCall = true}) {
     if (!/^[a-z_]+$/.test(table)) throw new Error('Invalid outbox table.');
     this.db = db; this.sender = sender; this.now = now; this.table = table;
@@ -85,6 +85,9 @@ class Outbox {
       const age = this.now() - Date.parse(item.createdAt);
       if (item.status === 'pending') {
         if (!Number.isFinite(Date.parse(item.expiresAt)) || this.now() >= Date.parse(item.expiresAt)) { this.write({...item,status:'skipped',reason:'The queued summary expired. No delayed text was sent.'}); continue; }
+        const blocked = this.beforeSend?.(item);
+        if (typeof blocked === 'number') { this.write(item,blocked); continue; }
+        if (blocked) { this.write({...item,status:'skipped',reason:blocked}); continue; }
         const claimed = this.db.prepare(`UPDATE ${this.table} SET status='sending' WHERE call_id=? AND status='pending'`).run(item.callId);
         if (!claimed.changes) continue;
         item = this.write({...item,status:'sending',reason:'Sending to the SMS provider.'});

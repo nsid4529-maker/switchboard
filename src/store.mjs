@@ -2,8 +2,9 @@ import { DatabaseSync } from 'node:sqlite';
 import { randomUUID } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
-import { AppError, defaultProfile, validateProfile, bookingDefaults, customerDefaults } from './validation.mjs';
+import { AppError, defaultProfile, validateProfile, bookingDefaults, customerDefaults, emailDefaults } from './validation.mjs';
 import { escalationDefaults, escalationForCall } from './escalation.mjs';
+import { mergeCallUsage, summarizeUsage } from './usage.mjs';
 
 // Extracted by post-call analysis; anything else (including old calls) is treated as unknown and kept for follow-up.
 const outcomes = ['resolved', 'needs_callback', 'spam'];
@@ -66,11 +67,11 @@ export class Store {
     this.db.exec('BEGIN');
     try {
       this.db.prepare('INSERT INTO deployments(agent_id,line_id,revision) VALUES(?,?,?)').run(prepared.agentId, id, prepared.revision);
-      const snapshot = Object.fromEntries(['id', 'companyId', 'name', 'businessName', ...Object.keys(customerDefaults), 'demoDataset', 'customerUpdatesEnabled', 'smsEnabled', 'ownerAlertNumber', 'escalationPhone', 'warmTransfer', 'timezone', 'workflow', 'workflowGoal', 'intakeFields', ...Object.keys(bookingDefaults), ...Object.keys(escalationDefaults)].map(key => [key, line[key] ?? bookingDefaults[key] ?? escalationDefaults[key]]));
+      const snapshot = Object.fromEntries(['id', 'companyId', 'name', 'businessName', ...Object.keys(emailDefaults), ...Object.keys(customerDefaults), 'demoDataset', 'customerUpdatesEnabled', 'smsEnabled', 'ownerAlertNumber', 'escalationPhone', 'warmTransfer', 'timezone', 'workflow', 'workflowGoal', 'intakeFields', ...Object.keys(bookingDefaults), ...Object.keys(escalationDefaults)].map(key => [key, line[key] ?? bookingDefaults[key] ?? escalationDefaults[key]]));
       if (brain) snapshot.brain = brain;
       if (field === 'prepared' && prepared.customerConnectionId) snapshot.customerConnectionId = prepared.customerConnectionId;
       if (field === 'prepared' && prepared.customerConnectionId && Number.isInteger(prepared.customerConnectionWriteRevision)) snapshot.customerConnectionWriteRevision = prepared.customerConnectionWriteRevision;
-      if (field === 'testPrepared') { snapshot.customerRecordsEnabled = false; snapshot.customerCreateEnabled = false; snapshot.customerUpdatesEnabled = false; snapshot.bookingEnabled = false; snapshot.approvedBookingEnabled = false; snapshot.smsEnabled = false; snapshot.ownerAlertNumber = ''; snapshot.escalationPhone = ''; }
+      if (field === 'testPrepared') { snapshot.emailMode = 'disabled'; snapshot.customerRecordsEnabled = false; snapshot.customerCreateEnabled = false; snapshot.customerUpdatesEnabled = false; snapshot.bookingEnabled = false; snapshot.approvedBookingEnabled = false; snapshot.smsEnabled = false; snapshot.ownerAlertNumber = ''; snapshot.escalationPhone = ''; }
       this.db.prepare('INSERT INTO booking_agent_settings(agent_id,value) VALUES(?,?)').run(prepared.agentId, JSON.stringify(snapshot));
       // Older live records omitted the provider version; preserve it before replacing matching prepared metadata.
       const updated = this.write({ ...line, live: this.liveSnapshot(line) || line.live, [field]: prepared });
@@ -132,7 +133,18 @@ export class Store {
     const previous = this.db.prepare('SELECT rank,value FROM calls WHERE id = ?').get(call.call_id);
     // Keep the original line association if a provider event reuses an ID after a transfer.
     if (previous && JSON.parse(previous.value).lineId !== deployment.line_id) return null;
-    if (previous && previous.rank >= rank) return JSON.parse(previous.value);
+    if (previous && previous.rank >= rank) {
+      const record = JSON.parse(previous.value);
+      // Late cost metadata may fill gaps, but cannot rewrite known usage or call outcomes.
+      if (rank > 1) {
+        const usage = mergeCallUsage(record.usage, call);
+        if (JSON.stringify(usage) !== JSON.stringify(record.usage)) {
+          record.usage = usage;
+          this.db.prepare('UPDATE calls SET value=? WHERE id=?').run(JSON.stringify(record),call.call_id);
+        }
+      }
+      return record;
+    }
     const line = this.line(deployment.line_id);
     const old = previous ? JSON.parse(previous.value) : {};
     const string = (value, max) => typeof value === 'string' ? value.slice(0, max) : '';
@@ -156,6 +168,7 @@ export class Store {
       transcript: string(call.transcript, 100000) || old.transcript || '', analysis,
       startedAt: date(call.start_timestamp) || old.startedAt || new Date().toISOString(),
       endedAt: date(call.end_timestamp) || old.endedAt || null,
+      usage: mergeCallUsage(old.usage, rank > 1 ? call : {}, true),
     };
     this.db.prepare('INSERT INTO calls(id,line_id,rank,value) VALUES(?,?,?,?) ON CONFLICT(id) DO UPDATE SET rank=excluded.rank,value=excluded.value')
       .run(record.id, record.lineId, rank, JSON.stringify(record));
@@ -237,6 +250,21 @@ export class Store {
     this.db.prepare('INSERT INTO job_reviews(call_id,value) VALUES(?,?) ON CONFLICT(call_id) DO UPDATE SET value=excluded.value')
       .run(id, JSON.stringify(review));
     return { ...job, review };
+  }
+  usage(lineIds) {
+    if (!Array.isArray(lineIds) || lineIds.some(id=>typeof id!=='string')) throw new AppError(400,'Select the permitted phone lines.');
+    const lines = [], companies = new Map(), allCalls = [];
+    const query = this.db.prepare("SELECT json_extract(value,'$.callType') AS callType,json_extract(value,'$.usage.durationMs') AS durationMs,json_extract(value,'$.usage.retellCostUsdCents') AS retellCostUsdCents FROM calls WHERE line_id=?");
+    for (const id of new Set(lineIds)) {
+      const line = this.line(id), companyId = line.companyId || null;
+      const calls = query.all(id).map(({callType,durationMs,retellCostUsdCents})=>({callType,usage:{durationMs,retellCostUsdCents}}));
+      lines.push({lineId:id,companyId,...summarizeUsage(calls)});
+      if (!companies.has(companyId)) companies.set(companyId,[]);
+      for (const call of calls) { companies.get(companyId).push(call);allCalls.push(call); }
+    }
+    return {scope:'all_retained_calls',currency:'USD',costUnit:'cents',provider:'retell',
+      notice:'Retell-reported call costs only; excludes separately billed telephony, messages, hosting, support and other costs. Unknown costs are not zero. Retention deletion removes calls from these totals. This is not a bill or a margin calculation.',
+      totals:summarizeUsage(allCalls),companies:[...companies].map(([companyId,calls])=>({companyId,...summarizeUsage(calls)})),lines};
   }
   calls(lineId) {
     const query = lineId ? this.db.prepare('SELECT value FROM calls WHERE line_id = ? ORDER BY rowid DESC LIMIT 100').all(lineId)
