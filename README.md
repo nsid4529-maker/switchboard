@@ -1,6 +1,6 @@
 # Switchboard
 
-An agent-assisted AI receptionist and customer-workflow prototype. A caller can ask a business question, verify access to their customer record, confirm an allowed change and book an appointment. The business controls the knowledge, fields and actions available to its receptionist.
+A prototype for bespoke AI voice agents for small businesses, connected to each company's own knowledge, customer records and calendar. A caller can ask a business question, verify access to their customer record, confirm an allowed change and book an appointment. The business controls the knowledge, fields and actions available to its agent.
 
 **Portfolio project by Siddarth Nair.** Built with substantial coding-agent assistance. This is a working prototype with live prototype checks and simulated integration tests, not a claim of a production-ready autonomous contact centre.
 
@@ -10,7 +10,7 @@ An agent-assisted AI receptionist and customer-workflow prototype. A caller can 
 
 ## Why it exists
 
-A voice provider can answer a call. A useful business receptionist also needs the right company's information, caller verification, permission to change specific fields, calendar availability and a record of what happened. Switchboard supplies that application layer; Retell supplies the managed voice conversation and telephone integration.
+A voice provider can answer a call. A useful business agent also needs the right company's information, caller verification, permission to change specific fields, calendar availability and a record of what happened. Switchboard supplies that application layer; Retell supplies the managed voice conversation and telephone integration.
 
 Small companies can use an Excel/CSV/JSON customer workspace. Companies with an existing CRM can connect a supported adapter. These are separate modes: importing a spreadsheet does not silently overwrite a connected CRM.
 
@@ -41,7 +41,7 @@ npm run build            # browser voice SDK bundle
 
 | Area | Implementation and evidence | Boundary |
 | --- | --- | --- |
-| Voice receptionist | Retell browser and telephone integration; owner tested two-way and longer conversations | Qualitative prototype feedback, not a latency or call-volume benchmark |
+| Voice agent | Retell browser and telephone integration; owner tested two-way conversations and a verified customer workflow by phone | Qualitative prototype feedback, not a latency or call-volume benchmark |
 | Company workspace | Separate accounts, per-line rules, customer/request screens, CSV/JSON/Excel imports | Single Node process and SQLite database |
 | Client brain | Draft/internal/approved notes and frozen prepared revisions | Curated knowledge, not a self-training model or local vector database |
 | Caller access and updates | Signed tool requests, call-bound approval via the registered mobile, permitted fields, version checks and receipts | Mobile possession is not proof of legal identity; higher-risk actions need stronger verification |
@@ -50,7 +50,16 @@ npm run build            # browser voice SDK bundle
 | After-call work | Call inbox, request creation, SMS summary and job/audit records | No claim of distributed job processing or exactly-once external delivery |
 | Administrator security | Password plus TOTP compatible with Microsoft Authenticator; recovery codes | Two factors, not three; enrollment is a separate action |
 
-On 26 November 2026, the HVAC workspace check imported **500 fictional customers from Excel**, changed a customer preference, linked a request and confirmed a real appointment in a dedicated Google test calendar. The current workspace workflow has not been re-tested through a new handset call. The included automated suite covers company isolation, failed verification, forbidden fields, stale writes, retries and calendar/provider failures. See [verification notes](docs/verification.md).
+On 26 November 2026, the HVAC workspace check imported **500 fictional customers from Excel**, changed a customer preference, linked a request and confirmed a real appointment in a dedicated Google test calendar.
+
+On 30 November 2026, I tested the workflow by phone, calling as a fictional HVAC customer:
+
+- **First full call: three of four steps worked.** The agent verified me by SMS link, booked an appointment in the Google test calendar and emailed the confirmation, which reached my inbox. The customer-record update failed: the agent also sent blank fields, and the server rejected the whole change.
+- **Later call, after a fix: the record update was saved.** The agent now sends only the fields being changed. Unrelated fields and the existing appointment were unchanged.
+
+I have no record of a single call completing all four steps. These were my own test calls, not customer use, and features added since then have not all been tested by phone.
+
+The **404 automated tests** cover company isolation, failed verification, forbidden fields, stale writes, retries and calendar/provider failures. See [verification notes](docs/verification.md).
 
 ## Architecture
 
@@ -77,7 +86,7 @@ I used coding agents extensively to implement, test, debug and document this pro
 My product decisions were to:
 
 - Prioritise a natural telephone conversation first, and personally try the voice experience before expanding workflows.
-- Build a receptionist that can complete an agreed task, rather than stop at routing a call or collecting a message.
+- Build a voice agent that can complete an agreed task, rather than stop at routing a call or collecting a message.
 - Give each client its own knowledge, rules and customer boundaries.
 - Require caller verification before personal-record access or changes.
 - Provide a simple spreadsheet-based workspace for small firms, separately from the CRM integration path for larger firms.
